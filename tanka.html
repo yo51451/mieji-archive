@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>和宮さまを笑顔に！ 〜紅葉の短歌づくり〜</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Yuji+Boku&display=swap');
+
+    body {
+      font-family: 'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .font-tanka {
+      font-family: 'Yuji Boku', 'Zen Maru Gothic', serif;
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    .animate-sway {
+      animation: sway 3s ease-in-out infinite;
+    }
+
+    @keyframes leafFall {
+      0% { transform: translate(0, -10px) rotate(0deg); opacity: 1; }
+      100% { transform: translate(60px, 420px) rotate(360deg); opacity: 0; }
+    }
+    .leaf-particle {
+      position: absolute;
+      pointer-events: none;
+      animation: leafFall 6s linear infinite;
+    }
+
+    /* 拍子玉のアニメーション */
+    @keyframes popGlow {
+      0% { transform: scale(0.8); opacity: 0.5; }
+      50% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .bead-filled {
+      animation: popGlow 0.3s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-amber-50 via-rose-50 to-orange-100 text-slate-800 min-h-screen flex flex-col justify-between overflow-x-hidden relative">
+
+  <!-- 背景の紅葉パーティクル -->
+  <div id="leaves-container" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+
+  <!-- ヘッダー -->
+  <header class="bg-gradient-to-r from-rose-700 via-rose-600 to-amber-600 text-white shadow-md sticky top-0 z-40 border-b-4 border-rose-800">
+    <div class="max-w-2xl mx-auto px-4 py-2.5 flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <span class="text-2xl animate-bounce">🍁</span>
+        <div>
+          <h1 class="text-base sm:text-lg font-black tracking-wide leading-tight">
+            和宮さまを笑顔に！
+          </h1>
+          <p class="text-[11px] text-rose-100 font-bold">選んで＋キミの言葉で詠む短歌あそび</p>
+        </div>
+      </div>
+
+      <!-- ごきげんハートメーター & サウンド -->
+      <div class="flex items-center space-x-2">
+        <div class="bg-rose-900/60 backdrop-blur-xs px-3 py-1 rounded-full border border-rose-300 flex items-center gap-1.5 shadow-inner">
+          <span class="text-rose-300 text-sm">💖</span>
+          <span id="heart-count" class="text-xs font-black tracking-wider">0%</span>
+        </div>
+        <button id="sound-btn" onclick="toggleSound()" class="w-9 h-9 bg-rose-700 hover:bg-rose-800 rounded-full flex items-center justify-center text-sm border border-rose-400 active:scale-95 transition">
+          🔇
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-2xl w-full mx-auto p-3 sm:p-4 flex flex-col gap-3 relative z-10">
+
+    <!-- 和宮さまの感情・表情エリア -->
+    <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-3.5 sm:p-4 border-4 border-rose-200 shadow-md flex flex-col sm:flex-row items-center gap-3 relative overflow-hidden">
+      <!-- 和宮さまイラスト (SVG) -->
+      <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 flex items-center justify-center">
+        <div id="princess-aura" class="absolute inset-0 rounded-full bg-rose-200/50 scale-90 transition-all duration-700"></div>
+        
+        <svg id="princess-svg" class="w-full h-full relative z-10 transition-transform duration-500" viewBox="0 0 120 120">
+          <path d="M 30,70 C 20,40 30,10 60,10 C 90,10 100,40 90,70 C 85,90 95,115 95,115 L 25,115 C 25,115 35,90 30,70 Z" fill="#1e1b4b" />
+          <ellipse cx="60" cy="52" rx="26" ry="24" fill="#fff1f2" />
+          <path d="M 34,42 Q 60,35 86,42 Q 60,25 34,42 Z" fill="#1e1b4b" />
+          <path d="M 30,115 Q 60,75 90,115 Z" fill="#e11d48" />
+          <path d="M 40,115 Q 60,82 80,115 Z" fill="#fbbf24" />
+          <path d="M 48,115 Q 60,88 72,115 Z" fill="#34d399" />
+          <path d="M 54,115 Q 60,94 66,115 Z" fill="#ffffff" />
+          
+          <path d="M 78,28 Q 88,20 85,32 Q 95,30 88,40 Q 80,36 78,28 Z" fill="#ea580c" />
+          <circle cx="82" cy="30" r="3" fill="#facc15" />
+
+          <!-- 表情パーツ -->
+          <g id="princess-face">
+            <path id="face-brow-l" d="M 44,42 Q 50,45 54,44" stroke="#475569" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path id="face-brow-r" d="M 76,42 Q 70,45 66,44" stroke="#475569" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <ellipse id="face-eye-l" cx="49" cy="52" rx="3.5" ry="4" fill="#0f172a" />
+            <ellipse id="face-eye-r" cx="71" cy="52" rx="3.5" ry="4" fill="#0f172a" />
+            <circle cx="50" cy="50" r="1.5" fill="#ffffff" />
+            <circle cx="72" cy="50" r="1.5" fill="#ffffff" />
+            <ellipse id="face-cheek-l" cx="42" cy="58" rx="4" ry="2.5" fill="#fda4af" opacity="0.6"/>
+            <ellipse id="face-cheek-r" cx="78" cy="58" rx="4" ry="2.5" fill="#fda4af" opacity="0.6"/>
+            <path id="face-mouth" d="M 57,64 Q 60,62 63,64" stroke="#e11d48" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </g>
+        </svg>
+
+        <div class="absolute -bottom-1 -left-1 text-2xl animate-bounce" title="旅のお供の三毛猫">🐱</div>
+        <div class="absolute -top-1 -right-1 text-xl animate-sway" title="旅のお供の小鳥">🐤</div>
+      </div>
+
+      <!-- セリフ -->
+      <div class="flex-1 w-full bg-rose-50/90 rounded-2xl p-3 border border-rose-200 text-left">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-black text-rose-800 flex items-center gap-1">
+            <span>🌸</span> 皇女 和宮（16歳）
+          </span>
+          <span id="mood-label" class="text-[11px] font-bold bg-rose-200 text-rose-800 px-2 py-0.5 rounded-full">
+            さびしげ…
+          </span>
+        </div>
+        <p id="princess-dialogue" class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed min-h-[44px]">
+          「生まれ育った京の都を遠く離れ、心細くてたまりません…。あなたの温かい言葉で、どうかこの寂しさを晴らしてください…。」
+        </p>
+      </div>
+    </div>
+
+    <!-- 短歌クリエイター枠（選ぶ ＋ じぶんで決める） -->
+    <div class="bg-gradient-to-r from-amber-100 via-rose-50 to-orange-100 rounded-3xl p-3.5 sm:p-5 border-4 border-amber-300 shadow-md space-y-3">
+      
+      <div class="flex items-center justify-between border-b border-amber-200/80 pb-2">
+        <div>
+          <h2 class="text-xs sm:text-sm font-black text-amber-900 flex items-center gap-1">
+            <span>📜</span> 和宮さまへ贈る短冊をつくる
+          </h2>
+          <p class="text-[11px] text-amber-700 font-bold">
+            情景をえらんで、さいごの結び（七音）はキミの言葉で決めよう！
+          </p>
+        </div>
+        <button onclick="randomTanka()" class="px-2.5 py-1 bg-amber-200 hover:bg-amber-300 text-amber-900 rounded-lg font-bold text-xs transition active:scale-95 shadow-xs">
+          🎲 おまかせ
+        </button>
+      </div>
+
+      <!-- 5つの句スロット -->
+      <div class="space-y-2">
+
+        <!-- 初句 (5) -->
+        <div id="card-slot-0" class="flex items-center gap-2 bg-white/90 rounded-2xl p-2 border-2 border-rose-200 shadow-xs transition">
+          <span class="text-[10px] font-black w-14 text-center py-1 rounded-lg bg-rose-100 text-rose-700 flex-shrink-0">初句 (五)</span>
+          <span id="slot-text-0" class="flex-1 text-sm sm:text-base font-bold text-slate-800 px-2 font-tanka cursor-pointer" onclick="activateStep(0)">
+            もみじ葉の
+          </span>
+          <button onclick="activateStep(0)" class="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-xl hover:bg-amber-200">
+            えらぶ
+          </button>
+        </div>
+
+        <!-- 二句 (7) -->
+        <div id="card-slot-1" class="flex items-center gap-2 bg-white/90 rounded-2xl p-2 border-2 border-orange-200 shadow-xs transition">
+          <span class="text-[10px] font-black w-14 text-center py-1 rounded-lg bg-orange-100 text-orange-700 flex-shrink-0">二句 (七)</span>
+          <span id="slot-text-1" class="flex-1 text-sm sm:text-base font-bold text-slate-800 px-2 font-tanka cursor-pointer" onclick="activateStep(1)">
+            川面にゆれて
+          </span>
+          <button onclick="activateStep(1)" class="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-xl hover:bg-amber-200">
+            えらぶ
+          </button>
+        </div>
+
+        <!-- 三句 (5) -->
+        <div id="card-slot-2" class="flex items-center gap-2 bg-white/90 rounded-2xl p-2 border-2 border-emerald-200 shadow-xs transition">
+          <span class="text-[10px] font-black w-14 text-center py-1 rounded-lg bg-emerald-100 text-emerald-700 flex-shrink-0">三句 (五)</span>
+          <span id="slot-text-2" class="flex-1 text-sm sm:text-base font-bold text-slate-800 px-2 font-tanka cursor-pointer" onclick="activateStep(2)">
+            あたたかな
+          </span>
+          <button onclick="activateStep(2)" class="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-xl hover:bg-amber-200">
+            えらぶ
+          </button>
+        </div>
+
+        <!-- 四句 (7) -->
+        <div id="card-slot-3" class="flex items-center gap-2 bg-white/90 rounded-2xl p-2 border-2 border-blue-200 shadow-xs transition">
+          <span class="text-[10px] font-black w-14 text-center py-1 rounded-lg bg-blue-100 text-blue-700 flex-shrink-0">四句 (七)</span>
+          <span id="slot-text-3" class="flex-1 text-sm sm:text-base font-bold text-slate-800 px-2 font-tanka cursor-pointer" onclick="activateStep(3)">
+            みんなの愛が
+          </span>
+          <button onclick="activateStep(3)" class="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-xl hover:bg-amber-200">
+            えらぶ
+          </button>
+        </div>
+
+        <!-- 結句 (7) ★ここを自分で決める！★ -->
+        <div id="card-slot-4" class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl p-3 border-3 border-purple-400 shadow-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-black px-2 py-0.5 rounded-lg bg-purple-600 text-white">結句 (七音)</span>
+              <strong class="text-xs font-black text-purple-900">✨ キミの言葉で決める結び！</strong>
+            </div>
+            <!-- 音数ビーズ（7つ） -->
+            <div class="flex items-center gap-1" id="mora-beads">
+              <span class="w-3 h-3 rounded-full border border-purple-300 bg-purple-200" title="1音"></span>
+              <span class="w-3 h-3 rounded-full border border-purple-300 bg-purple-200" title="2音"></span>
+              <span class="w-3 h-3 rounded-full border border-purple-300 bg-purple-200" title="3音"></span>
+              <span class="w-3 h-3 rounded-full border border-purple-300 bg-purple-200" title="4音"></span>
+              <span class="w-3 h-3 rounded-full border border-purple-300 bg-purple-200" title="5音"></span>
+              <span class="w-3 h-3 rounded-full border border-purple-300 bg-purple-200" title="6音"></span>
+              <span class="w-3 h-3 rounded-full border border-purple-300 bg-purple-200" title="7音"></span>
+            </div>
+          </div>
+
+          <!-- 自由入力インプット -->
+          <div class="relative">
+            <input type="text" id="custom-ending-input" value="笑顔かがやく" maxlength="12"
+                   class="w-full p-2.5 sm:p-3 rounded-xl bg-white border-2 border-purple-300 text-purple-950 font-tanka text-base sm:text-lg font-black focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-inner"
+                   placeholder="すきな7文字を入力してね">
+          </div>
+
+          <!-- クイック言葉ヒント（タップで挿入できる言葉パレット） -->
+          <div class="flex items-center gap-1 overflow-x-auto pb-1 text-[11px] font-bold">
+            <span class="text-purple-700 whitespace-nowrap">ヒント：</span>
+            <button onclick="setCustomEnding('笑顔かがやく')" class="px-2 py-0.5 rounded-lg bg-white border border-purple-200 text-purple-800 hover:bg-purple-100 whitespace-nowrap">笑顔かがやく</button>
+            <button onclick="setCustomEnding('勇気わきでる')" class="px-2 py-0.5 rounded-lg bg-white border border-purple-200 text-purple-800 hover:bg-purple-100 whitespace-nowrap">勇気わきでる</button>
+            <button onclick="setCustomEnding('江戸へ届ける')" class="px-2 py-0.5 rounded-lg bg-white border border-purple-200 text-purple-800 hover:bg-purple-100 whitespace-nowrap">江戸へ届ける</button>
+            <button onclick="setCustomEnding('心あたたか')" class="px-2 py-0.5 rounded-lg bg-white border border-purple-200 text-purple-800 hover:bg-purple-100 whitespace-nowrap">心あたたか</button>
+            <button onclick="setCustomEnding('きっと晴れるよ')" class="px-2 py-0.5 rounded-lg bg-white border border-purple-200 text-purple-800 hover:bg-purple-100 whitespace-nowrap">きっと晴れるよ</button>
+            <button onclick="setCustomEnding('花咲くごとし')" class="px-2 py-0.5 rounded-lg bg-white border border-purple-200 text-purple-800 hover:bg-purple-100 whitespace-nowrap">花咲くごとし</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 送信ボタン -->
+      <button id="submit-tanka-btn" onclick="submitTanka()" class="w-full py-3 bg-gradient-to-r from-rose-600 via-rose-500 to-amber-600 hover:from-rose-700 hover:to-amber-700 text-white font-black text-sm sm:text-base rounded-2xl shadow-md transition active:scale-95 flex items-center justify-center gap-2">
+        <span>💌</span> 和宮さまに詠みあげる！
+      </button>
+
+    </div>
+
+    <!-- 句の選択肢パレット（スロット0〜3タップ時に表示） -->
+    <div class="bg-white rounded-3xl p-4 border-2 border-rose-200 shadow-xs space-y-2">
+      <div class="flex items-center justify-between border-b pb-1.5">
+        <h3 class="text-xs font-black text-slate-600 flex items-center gap-1.5">
+          <span>🏷️</span> <span id="current-step-label">初句（五音）の候補</span>
+        </h3>
+        <span class="text-[11px] text-slate-400 font-bold">タップで切り替わります</span>
+      </div>
+
+      <div id="step-candidates-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <!-- JSで生成 -->
+      </div>
+    </div>
+
+    <!-- 豆知識 ＆ 贈った短冊コレクション -->
+    <div class="grid sm:grid-cols-2 gap-3">
+      <!-- 史実豆知識 -->
+      <div class="bg-gradient-to-br from-rose-50 to-amber-50 rounded-3xl p-3.5 border-2 border-rose-200 shadow-xs space-y-1.5 text-xs text-slate-700">
+        <div class="flex items-center gap-1.5">
+          <span class="text-base">📜</span>
+          <strong class="font-black text-rose-900">和宮さまが呂久の渡しで詠んだ歌</strong>
+        </div>
+        <p class="font-tanka text-sm font-black text-rose-800 leading-tight">
+          「落ちてゆく 身と知りながら もみじ葉の 人なつかしく こがれこそすれ」
+        </p>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          対岸の美しい紅葉を見て詠まれた歌です。簾（すだれ）越しに紅葉を見たことから、この渡し場跡は『小簾紅園（おずえん）』と名付けられました。
+        </p>
+      </div>
+
+      <!-- コレクション -->
+      <div class="bg-white rounded-3xl p-3.5 border-2 border-rose-200 shadow-xs flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <strong class="text-xs font-black text-slate-800 flex items-center gap-1">
+              <span>🗂️</span> あなたが詠んだ短冊
+            </strong>
+            <span id="collection-badge" class="text-[10px] font-black bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full">0首</span>
+          </div>
+          <div id="tanzaku-scroll" class="space-y-1.5 max-h-28 overflow-y-auto pr-1 text-xs font-tanka font-bold text-slate-700">
+            <span class="text-slate-400 block p-2">まだ短冊がありません。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- =============================== -->
+  <!-- モーダル：詠みあげ＆リアクション演出 -->
+  <!-- =============================== -->
+  <div id="tanka-result-modal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-gradient-to-b from-amber-50 to-rose-50 rounded-3xl border-4 border-amber-400 shadow-2xl max-w-sm sm:max-w-md w-full p-5 sm:p-6 text-center space-y-4 relative overflow-hidden">
+      
+      <div class="text-3xl animate-bounce">✨🌸✨</div>
+
+      <!-- 完成短冊 -->
+      <div class="bg-gradient-to-r from-amber-100 via-rose-50 to-amber-100 p-4 rounded-2xl border-2 border-amber-300 shadow-inner space-y-1">
+        <span class="text-[10px] font-black tracking-widest text-amber-800 uppercase bg-amber-200/80 px-2 py-0.5 rounded-full">献上短冊</span>
+        <div id="modal-tanka-display" class="font-tanka text-base sm:text-lg font-black text-slate-800 leading-relaxed py-2">
+          <!-- JSで挿入 -->
+        </div>
+      </div>
+
+      <!-- 和宮さまからの言葉 -->
+      <div class="bg-white/95 p-3.5 rounded-2xl border border-rose-200 text-left flex items-start gap-3">
+        <span class="text-3xl flex-shrink-0" id="modal-princess-face">🥰</span>
+        <div class="space-y-1">
+          <strong class="text-xs font-black text-rose-900 block" id="modal-praise-title">
+            和宮さまの胸に届きました！
+          </strong>
+          <p class="text-xs text-slate-700 leading-relaxed font-bold" id="modal-praise-body">
+            セリフ
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center gap-2 text-rose-600 font-black text-sm">
+        <span>💖</span>
+        <span>ごきげん度 +<span id="modal-heart-gain">25</span>% UP!</span>
+      </div>
+
+      <button onclick="closeResultModal()" class="w-full py-3 bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-700 text-white font-black text-sm rounded-xl shadow-md active:scale-95 transition">
+        うれしい！もっと詠む
+      </button>
+    </div>
+  </div>
+
+  <!-- =============================== -->
+  <!-- モーダル：ごきげん100% エンディング -->
+  <!-- =============================== -->
+  <div id="ending-modal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-gradient-to-b from-rose-100 via-amber-50 to-orange-100 rounded-3xl border-4 border-amber-400 shadow-2xl max-w-md w-full p-5 sm:p-6 text-center space-y-4">
+      <div class="text-5xl animate-bounce">🎊👸🎊</div>
+      
+      <h2 class="text-xl sm:text-2xl font-black text-rose-900 leading-tight">
+        和宮さまが<br>満面の笑顔になりました！
+      </h2>
+
+      <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-bold">
+        キミが考えたオリジナルの結びのことばが、和宮さまのさびしい心をぽかぽかに温めました！
+      </p>
+
+      <div class="bg-white/95 rounded-2xl p-4 border-2 border-rose-300 text-left space-y-2 shadow-inner">
+        <div class="flex items-center gap-2">
+          <span class="text-3xl">🍁✨</span>
+          <div>
+            <span class="text-[10px] font-black text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">和宮さまより感謝の贈り物</span>
+            <strong class="text-sm font-black text-slate-800 block">『紅葉の黄金かんざし＆みえじ歌人認定証』</strong>
+          </div>
+        </div>
+        <p class="text-xs text-slate-600 italic">
+          「皆の思いやりと歌を胸に、私は笑顔で江戸へまいります。美江寺と呂久の紅葉を、生涯忘れることはありません。」
+        </p>
+      </div>
+
+      <button onclick="closeEndingModal()" class="w-full py-3 bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-700 text-white font-black text-sm rounded-xl shadow-md active:scale-95 transition">
+        これからも短歌をつくる
+      </button>
+    </div>
+  </div>
+
+  <!-- =============================== -->
+  <!-- JavaScript ゲームスクリプト -->
+  <!-- =============================== -->
+  <script>
+    /* ==========================================================
+       1. 選択肢データベース（上の句〜四句）
+       ========================================================== */
+    const PHRASE_DATA = [
+      // 初句（五音）
+      {
+        step: 0,
+        name: "初句（五音）",
+        candidates: [
+          { text: "もみじ葉の", desc: "赤く染まる紅葉" },
+          { text: "呂久川の", desc: "渡し舟が渡る川" },
+          { text: "美江寺の", desc: "温かい宿場町" },
+          { text: "秋風に", desc: "そよぐ爽やかな風" },
+          { text: "三毛猫と", desc: "旅のお供のねこ" },
+          { text: "舟の橋", desc: "船を並べた渡し" }
+        ]
+      },
+      // 二句（七音）
+      {
+        step: 1,
+        name: "二句（七音）",
+        candidates: [
+          { text: "川面にゆれて", desc: "光る川の水" },
+          { text: "赤き色づき", desc: "燃えるような秋" },
+          { text: "簾をあげて", desc: "お輿のすだれ" },
+          { text: "小鳥さえずり", desc: "旅路をはげます" },
+          { text: "宿の人々", desc: "見送る町のみんな" },
+          { text: "都を偲ぶ", desc: "ふるさとを想う" }
+        ]
+      },
+      // 三句（五音）
+      {
+        step: 2,
+        name: "三句（五音）",
+        candidates: [
+          { text: "あたたかな", desc: "優しい温もり" },
+          { text: "あざやかに", desc: "目にも鮮やかな色" },
+          { text: "ほほえめば", desc: "にっこり笑えば" },
+          { text: "渡る舟", desc: "静かに進む舟" },
+          { text: "柿の実も", desc: "甘い秋のめぐみ" },
+          { text: "鈴の音", desc: "お輿のきよらかな音" }
+        ]
+      },
+      // 四句（七音）
+      {
+        step: 3,
+        name: "四句（七音）",
+        candidates: [
+          { text: "みんなの愛が", desc: "届くあたたかい気持ち" },
+          { text: "さびしき胸に", desc: "不安な心にそっと" },
+          { text: "光さしそめ", desc: "希望の光が照らす" },
+          { text: "江戸への道も", desc: "長いこれからの旅路" },
+          { text: "心かよわせ", desc: "気持ちがつながる" },
+          { text: "旅のつかれも", desc: "吹き飛ぶやさしさ" }
+        ]
+      }
+    ];
+
+    /* ==========================================================
+       2. ゲーム状態
+       ========================================================== */
+    const gameState = {
+      happiness: 20,
+      currentStep: 0,
+      chosenPhrases: [
+        "もみじ葉の",
+        "川面にゆれて",
+        "あたたかな",
+        "みんなの愛が"
+      ],
+      tanzakuList: [],
+      soundEnabled: false,
+      audioCtx: null
+    };
+
+    /* ==========================================================
+       3. Web Audio API サウンド
+       ========================================================== */
+    function initAudio() {
+      if (!gameState.audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        gameState.audioCtx = new AudioContext();
+      }
+      if (gameState.audioCtx.state === 'suspended') {
+        gameState.audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      initAudio();
+      gameState.soundEnabled = !gameState.soundEnabled;
+      const btn = document.getElementById("sound-btn");
+      if (gameState.soundEnabled) {
+        btn.textContent = "🔊";
+        btn.classList.add("bg-rose-500");
+        playKotoChord([523.25, 659.25, 783.99]);
+      } else {
+        btn.textContent = "🔇";
+        btn.classList.remove("bg-rose-500");
+      }
+    }
+
+    function playKotoTone(freq, duration = 0.8) {
+      if (!gameState.soundEnabled || !gameState.audioCtx) return;
+      try {
+        const now = gameState.audioCtx.currentTime;
+        const osc = gameState.audioCtx.createOscillator();
+        const gain = gameState.audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(gameState.audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (e) {}
+    }
+
+    function playKotoChord(freqs) {
+      if (!gameState.soundEnabled) return;
+      freqs.forEach((f, i) => {
+        setTimeout(() => playKotoTone(f, 0.9), i * 90);
+      });
+    }
+
+    function playTsuzumi() {
+      if (!gameState.soundEnabled || !gameState.audioCtx) return;
+      try {
+        const now = gameState.audioCtx.currentTime;
+        const osc = gameState.audioCtx.createOscillator();
+        const gain = gameState.audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.22);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+        osc.connect(gain);
+        gain.connect(gameState.audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } catch (e) {}
+    }
+
+    /* ==========================================================
+       4. 句の選択とパレット描画
+       ========================================================== */
+    function activateStep(stepIndex) {
+      gameState.currentStep = stepIndex;
+      playTsuzumi();
+
+      // カードのアクティブ枠をハイライト
+      for (let i = 0; i < 4; i++) {
+        const card = document.getElementById(`card-slot-${i}`);
+        if (i === stepIndex) {
+          card.classList.add("ring-2", "ring-rose-500", "scale-[1.01]");
+        } else {
+          card.classList.remove("ring-2", "ring-rose-500", "scale-[1.01]");
+        }
+      }
+
+      renderCandidates(stepIndex);
+    }
+
+    function renderCandidates(stepIndex) {
+      const stepData = PHRASE_DATA[stepIndex];
+      document.getElementById("current-step-label").textContent = `${stepData.name}の候補`;
+
+      const grid = document.getElementById("step-candidates-grid");
+      grid.innerHTML = "";
+
+      stepData.candidates.forEach(cand => {
+        const isSelected = gameState.chosenPhrases[stepIndex] === cand.text;
+        const btn = document.createElement("button");
+        btn.className = `p-2 rounded-2xl border-2 text-left transition active:scale-95 flex flex-col justify-between ${
+          isSelected 
+            ? "bg-rose-100 border-rose-500 text-rose-950 font-black shadow-xs" 
+            : "bg-amber-50/70 hover:bg-rose-50 border-amber-200 text-slate-800"
+        }`;
+        btn.onclick = () => selectCandidate(stepIndex, cand.text);
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <strong class="font-tanka text-sm sm:text-base font-bold">${cand.text}</strong>
+            ${isSelected ? '<span class="text-xs text-rose-600">●</span>' : ''}
+          </div>
+          <span class="text-[10px] text-slate-500 font-bold mt-0.5">${cand.desc}</span>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectCandidate(stepIndex, text) {
+      initAudio();
+      playKotoTone(440 + stepIndex * 70, 0.4);
+
+      gameState.chosenPhrases[stepIndex] = text;
+      document.getElementById(`slot-text-${stepIndex}`).textContent = text;
+
+      // 次の句へ自動ステップ
+      if (stepIndex < 3) {
+        activateStep(stepIndex + 1);
+      } else {
+        renderCandidates(stepIndex);
+        // 結句入力欄へフォーカス
+        document.getElementById("custom-ending-input").focus();
+      }
+    }
+
+    function setCustomEnding(text) {
+      playTsuzumi();
+      const input = document.getElementById("custom-ending-input");
+      input.value = text;
+      updateMoraBeads();
+    }
+
+    // 音数（モーラ）カウントとビーズ点灯
+    function updateMoraBeads() {
+      const val = document.getElementById("custom-ending-input").value.trim();
+      // 促音・小文字などは1音とみなす目安（子ども向け）
+      const count = val.replace(/[\s　]/g, "").length;
+      const beads = document.getElementById("mora-beads").children;
+
+      for (let i = 0; i < beads.length; i++) {
+        if (i < count) {
+          beads[i].className = "w-3 h-3 rounded-full border border-purple-500 bg-purple-600 bead-filled shadow-xs";
+        } else {
+          beads[i].className = "w-3 h-3 rounded-full border border-purple-300 bg-purple-200";
+        }
+      }
+    }
+
+    document.getElementById("custom-ending-input").addEventListener("input", updateMoraBeads);
+
+    function randomTanka() {
+      playTsuzumi();
+      PHRASE_DATA.forEach((data, idx) => {
+        const r = data.candidates[Math.floor(Math.random() * data.candidates.length)];
+        gameState.chosenPhrases[idx] = r.text;
+        document.getElementById(`slot-text-${idx}`).textContent = r.text;
+      });
+
+      const randomEndings = ["笑顔かがやく", "勇気わきでる", "心あたたか", "江戸へ届ける", "希望へつづく", "きっと晴れるよ"];
+      const ending = randomEndings[Math.floor(Math.random() * randomEndings.length)];
+      setCustomEnding(ending);
+
+      activateStep(0);
+    }
+
+    /* ==========================================================
+       5. 短歌の詠みあげ・評価・和宮さまの反応
+       ========================================================== */
+    function submitTanka() {
+      const customEnd = document.getElementById("custom-ending-input").value.trim();
+      if (!customEnd) {
+        alert("さいごの結び（七音）に、キミの言葉を入力してね！");
+        document.getElementById("custom-ending-input").focus();
+        return;
+      }
+
+      initAudio();
+      playKotoChord([523.25, 659.25, 783.99, 1046.5]);
+
+      const phrase0 = gameState.chosenPhrases[0];
+      const phrase1 = gameState.chosenPhrases[1];
+      const phrase2 = gameState.chosenPhrases[2];
+      const phrase3 = gameState.chosenPhrases[3];
+      const phrase4 = customEnd;
+
+      const fullTankaText = `${phrase0}　${phrase1}　${phrase2}　${phrase3}　${phrase4}`;
+
+      // 幸福度アップ
+      const gain = Math.floor(Math.random() * 11) + 20; // 20〜30%
+      gameState.happiness = Math.min(100, gameState.happiness + gain);
+
+      // コレクションに追加
+      gameState.tanzakuList.unshift({
+        text: fullTankaText,
+        custom: customEnd
+      });
+      updateCollectionUI();
+
+      // モーダル表示
+      document.getElementById("modal-tanka-display").innerHTML = `
+        <span class="text-rose-900">${phrase0}</span>　${phrase1}<br>
+        ${phrase2}　${phrase3}<br>
+        <span class="text-purple-800 bg-purple-100 px-2 py-0.5 rounded-lg border border-purple-300">「${phrase4}」</span>
+      `;
+      document.getElementById("modal-heart-gain").textContent = gain;
+
+      // 和宮さまが「キミが入力した言葉」をセリフで復唱してくれる！
+      const praiseBody = document.getElementById("modal-praise-body");
+      const praiseTitle = document.getElementById("modal-praise-title");
+      const princessFace = document.getElementById("modal-princess-face");
+
+      const praises = [
+        {
+          title: `和宮さまは『${customEnd}』という言葉に大喜び！`,
+          body: `「まあ…！結びに『${customEnd}』と詠んでくださったのですね。あなたの真心がひしひしと伝わり、胸のつかえがすうっと晴れてまいりました…！」`,
+          icon: "🥰"
+        },
+        {
+          title: `和宮さまの瞳がキラリと輝きました！`,
+          body: `「『${customEnd}』…なんと力強く優しい言葉でしょう！お供の三毛猫も嬉しそうに喉を鳴らしております。美江寺の温もりを決して忘れません。」`,
+          icon: "✨👸✨"
+        },
+        {
+          title: `和宮さまがにっこり微笑みました！`,
+          body: `「呂久の川風も、こんなに爽やかだったのですね。『${customEnd}』という歌を胸に抱いて、私は笑顔で江戸へと歩んでゆけます。」`,
+          icon: "🌸😊🌸"
+        }
+      ];
+
+      const chosenPraise = praises[Math.floor(Math.random() * praises.length)];
+      praiseTitle.textContent = chosenPraise.title;
+      praiseBody.textContent = chosenPraise.body;
+      princessFace.textContent = chosenPraise.icon;
+
+      document.getElementById("tanka-result-modal").classList.remove("hidden");
+
+      updatePrincessMood();
+    }
+
+    function closeResultModal() {
+      document.getElementById("tanka-result-modal").classList.add("hidden");
+
+      if (gameState.happiness >= 100) {
+        setTimeout(showEnding, 400);
+      }
+    }
+
+    /* ==========================================================
+       6. 和宮さまの感情・表情更新
+       ========================================================== */
+    function updatePrincessMood() {
+      const h = gameState.happiness;
+      document.getElementById("heart-count").textContent = `${h}%`;
+
+      const dialogue = document.getElementById("princess-dialogue");
+      const moodLabel = document.getElementById("mood-label");
+      const aura = document.getElementById("princess-aura");
+
+      const browL = document.getElementById("face-brow-l");
+      const browR = document.getElementById("face-brow-r");
+      const mouth = document.getElementById("face-mouth");
+      const cheekL = document.getElementById("face-cheek-l");
+      const cheekR = document.getElementById("face-cheek-r");
+
+      if (h < 40) {
+        moodLabel.textContent = "さびしげ…";
+        moodLabel.className = "text-[11px] font-bold bg-rose-200 text-rose-800 px-2 py-0.5 rounded-full";
+        dialogue.textContent = "「生まれ育った京の都を遠く離れ、心細くてたまりません…。あなたの温かい言葉で、どうかこの寂しさを晴らしてください…。」";
+        browL.setAttribute("d", "M 44,42 Q 50,45 54,44");
+        browR.setAttribute("d", "M 76,42 Q 70,45 66,44");
+        mouth.setAttribute("d", "M 57,64 Q 60,62 63,64");
+        aura.className = "absolute inset-0 rounded-full bg-rose-200/30 scale-90 transition-all duration-700";
+      } else if (h < 75) {
+        moodLabel.textContent = "ほほえみ 🌸";
+        moodLabel.className = "text-[11px] font-bold bg-amber-200 text-amber-800 px-2 py-0.5 rounded-full";
+        dialogue.textContent = "「あなたが自分で考えてくれた言葉のおかげで、寂しさが温かさに変わってまいりました。美江寺は本当に優しい町ですね。」";
+        browL.setAttribute("d", "M 44,43 Q 50,42 54,43");
+        browR.setAttribute("d", "M 76,43 Q 70,42 66,43");
+        mouth.setAttribute("d", "M 56,63 Q 60,66 64,63");
+        cheekL.setAttribute("opacity", "0.8");
+        cheekR.setAttribute("opacity", "0.8");
+        aura.className = "absolute inset-0 rounded-full bg-amber-200/60 scale-100 transition-all duration-700";
+      } else {
+        moodLabel.textContent = "にっこり笑顔！ ✨";
+        moodLabel.className = "text-[11px] font-bold bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full animate-bounce";
+        dialogue.textContent = "「もう不安はございません！あなたが詠んでくれたオリジナルの歌を胸に抱いて、胸を張って江戸へまいります！本当にありがとう！」";
+        browL.setAttribute("d", "M 43,44 Q 50,40 55,42");
+        browR.setAttribute("d", "M 77,44 Q 70,40 65,42");
+        mouth.setAttribute("d", "M 55,62 Q 60,68 65,62");
+        cheekL.setAttribute("opacity", "1.0");
+        cheekR.setAttribute("opacity", "1.0");
+        aura.className = "absolute inset-0 rounded-full bg-gradient-to-r from-rose-300 via-amber-300 to-yellow-300 opacity-70 scale-110 transition-all duration-700";
+      }
+    }
+
+    function updateCollectionUI() {
+      const container = document.getElementById("tanzaku-scroll");
+      document.getElementById("collection-badge").textContent = `${gameState.tanzakuList.length}首`;
+
+      if (gameState.tanzakuList.length === 0) return;
+
+      container.innerHTML = "";
+      gameState.tanzakuList.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "p-2 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between";
+        div.innerHTML = `
+          <span class="truncate flex-1">${item.text}</span>
+          <span class="text-[9px] text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded font-black ml-1">自作: ${item.custom}</span>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function showEnding() {
+      initAudio();
+      playKotoChord([523.25, 659.25, 783.99, 1046.50, 1318.51]);
+      document.getElementById("ending-modal").classList.remove("hidden");
+    }
+
+    function closeEndingModal() {
+      document.getElementById("ending-modal").classList.add("hidden");
+    }
+
+    function createFallingLeaves() {
+      const container = document.getElementById("leaves-container");
+      const leafTypes = ["🍁", "🍂", "🍃"];
+      for (let i = 0; i < 15; i++) {
+        const leaf = document.createElement("div");
+        leaf.className = "leaf-particle text-xl sm:text-2xl";
+        leaf.textContent = leafTypes[Math.floor(Math.random() * leafTypes.length)];
+        leaf.style.left = `${Math.random() * 100}vw`;
+        leaf.style.animationDelay = `${Math.random() * 6}s`;
+        leaf.style.animationDuration = `${5 + Math.random() * 5}s`;
+        container.appendChild(leaf);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      createFallingLeaves();
+      activateStep(0);
+      updateMoraBeads();
+      updatePrincessMood();
+    });
+  </script>
+</body>
+</html>

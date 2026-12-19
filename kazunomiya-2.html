@@ -1,0 +1,744 @@
+﻿<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>インフルエンサー和宮</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+/* Layout: a single 16:9 "TV screen" with a control strip under it, then chapter list and history notes. Deliberately one dark theater look. */
+:root{
+  --ink:#15121c;        /* page ground: night theater */
+  --panel:#211c2b;      /* control strip / cards */
+  --line:#3b3249;       /* hairlines */
+  --text:#f4eef7;
+  --muted:#b7abc6;
+  --beni:#e2486a;       /* 紅: maple / Kazunomiya accent */
+  --kin:#f2c14e;        /* 金: history-note accent */
+  --font-ui:"Zen Maru Gothic","Hiragino Maru Gothic ProN","BIZ UDPGothic","Meiryo",sans-serif;
+  --font-brush:"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho","MS Mincho",serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--ink);color:var(--text);font-family:var(--font-ui);line-height:1.7}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:16px;padding-block:20px 56px;display:grid;gap:18px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+header.top h1{margin:0;font-family:var(--font-brush);font-weight:400;font-size:clamp(26px,4vw,38px);letter-spacing:.04em;text-wrap:balance}
+header.top p{margin:0;color:var(--muted);font-size:14px}
+
+/* ---------- stage ---------- */
+.stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#000;container-type:inline-size;box-shadow:0 0 0 1px var(--line),0 20px 60px rgba(0,0,0,.5);user-select:none}
+.stage > *{position:absolute}
+.bg,.bg svg{inset:0;width:100%;height:100%;display:block}
+.actors{inset:0}
+.fx{inset:0;width:100%;height:100%;pointer-events:none}
+.over{inset:0;pointer-events:none}
+.paused *, .paused *::before, .paused *::after{animation-play-state:paused!important}
+
+.actor{position:absolute;bottom:-5%;height:86%;translate:-50% 0;transition:filter .4s;animation:enter .7s ease-out both}
+.actor svg{height:100%;width:auto;display:block;transform-origin:50% 100%;animation:bob 3.4s ease-in-out infinite}
+.actor.dim{filter:brightness(.72) saturate(.85)}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.8s infinite}
+.m-open{opacity:0}
+.talking .m-open{animation:talk .24s infinite}
+.talking .m-closed{opacity:0}
+@keyframes enter{from{opacity:0;transform:translateY(5%)}to{opacity:1;transform:none}}
+@keyframes bob{50%{transform:translateY(-.8%)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+@keyframes talk{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+/* subtitles */
+.sub{left:4%;right:4%;bottom:4%;z-index:5;background:rgba(14,10,24,.78);border:2px solid rgba(255,255,255,.85);border-radius:14px;padding:1.4cqw 2.2cqw;min-height:9cqw;font-size:clamp(12px,2.3cqw,24px);font-weight:700;line-height:1.55}
+.sub .who{position:absolute;top:0;left:2.4cqw;translate:0 -60%;padding:.2em .9em;border-radius:999px;font-size:.78em;color:#1a1020;background:var(--who,#fff);letter-spacing:.04em}
+.sub.narr{text-align:center;color:#f7e6b4;font-weight:500;border-color:rgba(242,193,78,.55)}
+.sub.narr .who{display:none}
+.sub.voiced .who::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#1a1020;margin-right:.45em;vertical-align:.05em;animation:pulse 1s ease-in-out infinite}
+.sub.narr.voiced{box-shadow:0 0 0 .3cqw rgba(242,193,78,.35)}
+@keyframes pulse{50%{opacity:.25}}
+
+/* overlays */
+.chips{left:3%;top:4%;display:flex;flex-direction:column;align-items:flex-start;gap:.8cqw;z-index:4}
+.chip{font-size:clamp(10px,1.7cqw,18px);font-weight:900;background:rgba(255,255,255,.92);color:#2a1a22;padding:.35em .9em;border-radius:8px;border-left:.5em solid var(--beni);animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+.chip.fact{border-left-color:var(--kin);background:rgba(20,14,28,.86);color:#f7e6b4;font-weight:700}
+@keyframes pop{from{opacity:0;transform:scale(.6) translateX(-20%)}to{opacity:1;transform:none}}
+
+.titlecard{inset:0;display:grid;place-content:center;text-align:center;gap:1.2cqw;color:#fff;text-shadow:0 .3cqw 1.4cqw rgba(40,0,30,.6)}
+.titlecard .kicker{margin:0;font-size:clamp(11px,2cqw,20px);font-weight:700;letter-spacing:.1em;animation:fadeUp 1s .2s both}
+.titlecard h1{margin:0;font-family:var(--font-brush);font-weight:400;font-size:clamp(28px,8cqw,88px);line-height:1.15;animation:fadeUp 1.2s .6s both}
+.titlecard .ep{margin:0;display:inline-block;justify-self:center;font-size:clamp(11px,1.9cqw,19px);font-weight:700;background:var(--beni);padding:.3em 1.2em;border-radius:999px;animation:fadeUp 1s 1.4s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20%)}to{opacity:1;transform:none}}
+
+.pets{left:4%;bottom:3%;height:15%;display:flex;align-items:flex-end;gap:1cqw;z-index:3}
+.pets svg{height:100%;width:auto;animation:hop 1.6s ease-in-out infinite}
+.pets svg:nth-child(2){height:70%;animation-delay:-.5s}
+.pets svg:nth-child(3){height:75%;animation-delay:-1s}
+@keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-18%)}}
+
+.proc{left:0;bottom:4%;height:44%;z-index:2;animation:march 17s linear both}
+.proc svg{height:100%;width:auto;display:block}
+.walk{animation:walk .42s ease-in-out infinite alternate}
+@keyframes walk{to{transform:translateY(-7px)}}
+@keyframes march{from{transform:translateX(100cqw)}to{transform:translateX(calc(-100% + 10cqw))}}
+
+.rig{left:3%;bottom:-3%;width:64%;height:96%;animation:float 3.2s ease-in-out infinite}
+.rig .actor{bottom:6%;height:86%}
+.rig .hull{position:absolute;left:0;bottom:0;width:100%;height:40%;z-index:3}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-1.6%) rotate(.6deg)}}
+.ripples{animation:flow 5s linear infinite}
+@keyframes flow{to{transform:translateX(-240px)}}
+
+.flash{inset:0;background:#fff;opacity:0;z-index:6;animation:flash .7s ease-out both}
+@keyframes flash{0%{opacity:0}15%{opacity:.95}100%{opacity:0}}
+
+.post{right:3.5%;top:5%;width:40%;z-index:4;background:#fffdf8;color:#2a1f26;border-radius:1.4cqw;padding:1.4cqw 1.8cqw;box-shadow:0 1cqw 3cqw rgba(0,0,0,.35);animation:slideIn .6s cubic-bezier(.2,1.3,.4,1) both;font-size:clamp(9px,1.45cqw,15px)}
+.post .ph{display:flex;align-items:center;gap:.8em;font-weight:900}
+.post .av{width:2.2em;height:2.2em;border-radius:50%;background:var(--beni);color:#fff;display:grid;place-items:center;font-family:var(--font-brush);font-weight:400}
+.post .hd{font-weight:500;color:#8a7a86;font-size:.9em}
+.post .poem{font-family:var(--font-brush);font-size:1.5em;line-height:1.6;margin:.5em 0 .3em}
+.post .tags{color:#3c6fb4;font-weight:700}
+.post .likes{margin-top:.4em;color:var(--beni);font-weight:900;font-variant-numeric:tabular-nums}
+@keyframes slideIn{from{opacity:0;transform:translateX(30%)}to{opacity:1;transform:none}}
+
+/* live-stream UI (episode 2) */
+.live{right:3%;top:4%;width:31%;z-index:4;display:grid;gap:.6cqw;font-size:clamp(9px,1.35cqw,14px)}
+.lv-top{display:flex;align-items:center;gap:.6em;justify-content:flex-end}
+.lv-badge{background:#ff2d55;color:#fff;font-weight:900;letter-spacing:.08em;padding:.15em .7em;border-radius:.4em;animation:pulse 1.4s ease-in-out infinite}
+.lv-view{display:inline-flex;align-items:center;gap:.35em;background:rgba(0,0,0,.55);color:#fff;padding:.15em .7em;border-radius:.4em;font-weight:700;font-variant-numeric:tabular-nums}
+.lv-acc{display:flex;align-items:center;gap:.6em;justify-content:flex-end;background:rgba(0,0,0,.45);color:#fff;padding:.4em .8em;border-radius:.8em;line-height:1.35;text-align:right}
+.lv-av{width:2.4em;height:2.4em;flex:none;border-radius:50%;background:var(--beni);display:grid;place-items:center;font-family:var(--font-brush);font-size:1.1em;order:2}
+.lv-fol{font-variant-numeric:tabular-nums;color:#ffd0dc;font-weight:700}
+.lv-chat{right:3%;top:21%;width:31%;bottom:27%;z-index:4;display:flex;flex-direction:column;justify-content:flex-end;gap:.45cqw;overflow:hidden;font-size:clamp(9px,1.3cqw,14px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%);mask-image:linear-gradient(to bottom,transparent,#000 22%)}
+.lv-chat .msg{background:rgba(10,8,20,.6);color:#fff;padding:.3em .7em;border-radius:.6em;line-height:1.4;animation:chatIn .35s ease-out both}
+.lv-chat .msg .u{color:#a9c1ff;font-weight:700;margin-right:.6em}
+.lv-chat .msg.sc{background:linear-gradient(90deg,#e2486a,#f2a14e);font-weight:700}
+.lv-chat .msg.sc .u{color:#fff4c8}
+@keyframes chatIn{from{opacity:0;transform:translateY(60%)}to{opacity:1;transform:none}}
+.wipe{left:3%;top:27%;width:17%;aspect-ratio:1;max-width:100%;border-radius:50%;overflow:hidden;border:.4cqw solid #fff;background:#ffd9e4;z-index:4;animation:pop .5s both;box-shadow:0 .5cqw 1.5cqw rgba(0,0,0,.35)}
+.wipe .actor{bottom:auto;top:-10%;height:310%;left:50%}
+.food{left:27%;bottom:20%;width:37%;z-index:2;animation:fadeUp .6s both}
+.food svg{width:100%;height:auto;display:block}
+@keyframes pulse{50%{opacity:.55}}
+.kosatsu{right:4%;top:4%;width:50%;z-index:4;animation:fadeUp .6s both}
+.kosatsu .roof{height:2.2cqw;background:#3e3236;clip-path:polygon(3% 100%,97% 100%,100% 0,0 0);border-radius:.3cqw}
+.kosatsu .board{background:#ecd9ae;color:#2a1a10;border:.35cqw solid #6b4a2a;padding:1.3cqw 2cqw;font-family:var(--font-brush);font-size:clamp(9px,1.6cqw,17px);line-height:1.6}
+.kosatsu h3{margin:0;font-weight:400;font-size:1.6em;text-align:center;letter-spacing:.1em}
+.kosatsu .ks{margin:0 0 .4em;text-align:center;font-size:.9em}
+.kosatsu ol{margin:0;padding-left:1.4em}
+.kosatsu li{animation:fadeUp .5s both}
+.kosatsu li:nth-child(1){animation-delay:.8s}.kosatsu li:nth-child(2){animation-delay:1.6s}.kosatsu li:nth-child(3){animation-delay:2.4s}.kosatsu li:nth-child(4){animation-delay:3.2s}.kosatsu li:nth-child(5){animation-delay:4s}
+.kosatsu .sign{margin:.4em 0 0;text-align:right}
+.kosatsu .legs{display:flex;justify-content:space-between;padding:0 12%}
+.kosatsu .legs i{width:1.2cqw;height:5cqw;background:#5a3e24}
+
+.stonepoem{left:40%;top:31%;width:20%;height:46%;display:flex;justify-content:center;gap:1.6cqw;writing-mode:vertical-rl;font-family:var(--font-brush);font-size:clamp(10px,2.1cqw,22px);color:rgba(30,26,34,.82);letter-spacing:.12em;animation:fadeUp 1.4s .4s both}
+.endcard{inset:0;display:grid;place-content:center;text-align:center;gap:1cqw;background:rgba(18,10,26,.62);color:#fff;z-index:7;animation:fadeIn 1.2s both}
+.endcard b{font-family:var(--font-brush);font-weight:400;font-size:clamp(30px,8cqw,84px);line-height:1}
+.endcard span{font-size:clamp(10px,1.6cqw,16px);color:#e9dcf0}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.cover{inset:0;z-index:9;display:grid;place-items:center;background:rgba(10,6,18,.35);border:0;cursor:pointer;color:#fff;font:inherit;pointer-events:auto}
+.cover span{display:flex;align-items:center;gap:.6em;background:var(--beni);padding:.7em 1.6em;border-radius:999px;font-size:clamp(14px,2.4cqw,24px);font-weight:900;box-shadow:0 .6cqw 2cqw rgba(0,0,0,.4);transition:transform .2s}
+.cover:hover span,.cover:focus-visible span{transform:scale(1.06)}
+.cover:focus-visible{outline:3px solid var(--kin);outline-offset:-6px}
+
+/* ---------- controls ---------- */
+.ctrl{display:grid;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.bar{display:flex;gap:3px;height:12px}
+.seg{flex:var(--w) 1 0;min-width:0;position:relative;border:0;padding:0;border-radius:3px;background:#3a3148;cursor:pointer;overflow:hidden}
+.seg i{position:absolute;inset:0;width:var(--p,0%);background:var(--beni)}
+.seg:focus-visible{outline:2px solid var(--kin);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;background:#2d2639;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.btn:hover{background:#3a3148}
+.btn:focus-visible{outline:2px solid var(--kin);outline-offset:2px}
+.btn svg{width:16px;height:16px;fill:currentColor}
+.btn.main{background:var(--beni);border-color:var(--beni);color:#fff}
+.btn[aria-pressed="true"]{border-color:var(--kin);color:var(--kin)}
+.time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;margin-right:auto}
+.now{color:var(--text);font-weight:700}
+.vnote{margin:0;font-size:12.5px;color:var(--muted)}
+.vnote b{color:var(--kin);font-weight:700}
+.speaking-dot{display:inline-block;width:.5em;height:.5em;border-radius:50%;background:var(--kin);margin-right:.4em;vertical-align:middle;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+
+/* ---------- below ---------- */
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:18px}
+@media (max-width:760px){.below{grid-template-columns:minmax(0,1fr)}}
+h2{margin:0 0 8px;font-size:16px;letter-spacing:.06em;color:var(--muted)}
+.chapters{list-style:none;margin:0;padding:0;display:grid;gap:4px;counter-reset:ch}
+.chapters button{width:100%;display:flex;gap:10px;align-items:baseline;text-align:left;background:none;border:1px solid transparent;border-radius:8px;color:var(--text);font:inherit;font-size:14px;padding:6px 10px;cursor:pointer}
+.chapters button:hover{background:var(--panel)}
+.chapters button:focus-visible{outline:2px solid var(--kin)}
+.chapters button.on{background:var(--panel);border-color:var(--beni)}
+.chapters .n{font-variant-numeric:tabular-nums;color:var(--beni);font-weight:900;min-width:1.4em}
+.chapters .d{margin-left:auto;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.facts{display:grid;gap:8px}
+.fact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:4px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13.5px}
+@media (max-width:520px){.fact{grid-template-columns:minmax(0,1fr)}}
+.fact .a{font-weight:700}
+.fact .a::before{content:"アニメ";display:block;font-size:11px;color:var(--beni);letter-spacing:.1em}
+.fact .h::before{content:"史実";display:block;font-size:11px;color:var(--kin);letter-spacing:.1em}
+.fact .src{grid-column:1/-1;color:var(--muted);font-size:12px}
+.note{color:var(--muted);font-size:12.5px;margin:0}
+@media (prefers-reduced-motion:reduce){
+  .actor svg,.eyes,.pets svg,.walk,.rig,.ripples{animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <h1>インフルエンサー和宮</h1>
+    <p>「和宮さん、転校します」第二話。江戸学園に転校した和宮が、中山道の映えスポットを配信したら（約2分40秒・セリフ音声つき）</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="bg" id="bg"></div>
+    <div class="actors" id="actors"></div>
+    <canvas class="fx" id="fx"></canvas>
+    <div class="over" id="over"></div>
+    <div class="chips" id="chips"></div>
+    <div class="sub" id="sub" hidden><span class="who" id="who"></span><span id="subText"></span></div>
+    <button class="cover" id="cover" type="button" aria-label="再生する"><span><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>第二話を再生（音声つき）</span></button>
+  </div>
+
+  <div class="ctrl">
+    <div class="bar" id="bar"></div>
+    <div class="row">
+      <button class="btn" id="prev" type="button" aria-label="前の場面"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button class="btn main" id="play" type="button" aria-label="再生"><svg viewBox="0 0 24 24" id="playIcon"><path d="M7 4l13 8-13 8z"/></svg><span id="playLabel">再生</span></button>
+      <button class="btn" id="next" type="button" aria-label="次の場面"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      <span class="time"><span class="now" id="sceneName">オープニング</span>　<span id="clock">0:00</span> / <span id="total">0:00</span></span>
+      <button class="btn" id="bgmBtn" type="button" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 3v12.3A3.5 3.5 0 1 0 11 18V8h8V3z"/></svg>BGM</button>
+      <button class="btn" id="voiceBtn" type="button" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>音声読み上げ</button>
+    </div>
+    <p class="vnote" id="voiceNote" hidden></p>
+  </div>
+
+  <div class="below">
+    <section>
+      <h2>場面</h2>
+      <ol class="chapters" id="chapters"></ol>
+    </section>
+    <section>
+      <h2>アニメと史実</h2>
+      <div class="facts" id="facts"></div>
+    </section>
+  </div>
+  <p class="note">原案：吉本新聞ミニコミ 第3号（2007年4月）・第6号（2007年7月）・第7号（2007年8月）・第9号（2007年10月）・第21号（2008年10月）・第22号（2008年11月）。人物設定、配信の場面、コメント欄のアカウント（信長・芭蕉など）はフィクションです。</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const stage=$('stage'), bgL=$('bg'), actL=$('actors'), overL=$('over'), chipL=$('chips');
+const sub=$('sub'), whoEl=$('who'), subText=$('subText');
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- drawing helpers ---------- */
+function star(cx,cy,R,r,n,rot){
+  let p=[];for(let i=0;i<n*2;i++){const a=(rot||-90)*Math.PI/180+i*Math.PI/n, rr=i%2?r:R;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1));}
+  return p.join(' ');
+}
+const SK='#ffe4d4', SKS='#f2c8b4';
+function charSVG(o){
+  const k=o.kind, H=o.hair;
+  let s='<svg viewBox="0 0 200 420" aria-hidden="true">';
+  if(k==='girl') s+=`<path d="M40 110 Q28 34 100 26 Q172 34 160 110 L168 292 Q100 314 32 292Z" fill="${H}"/>`;
+  if(k==='teacher') s+=`<circle cx="100" cy="34" r="24" fill="${H}"/>`;
+  if(k==='boy'){
+    s+=`<path d="M66 258 L134 258 L132 398 L106 398 L100 300 L94 398 L68 398Z" fill="${o.pants}"/>`;
+  } else {
+    s+=`<rect x="80" y="318" width="15" height="78" rx="6" fill="${SK}"/><rect x="105" y="318" width="15" height="78" rx="6" fill="${SK}"/>`;
+    if(k==='girl') s+=`<rect x="78" y="352" width="19" height="44" rx="5" fill="#f7f4f0"/><rect x="103" y="352" width="19" height="44" rx="5" fill="#f7f4f0"/>`;
+  }
+  s+=`<path d="M72 394h25v12H68q0-12 4-12zM103 394h25q4 0 4 12h-29z" fill="#2a1f22"/>`;
+  if(k==='girl') s+=`<path d="M62 250 L138 250 L157 334 L43 334Z" fill="${o.skirt}"/><path d="M60 278H140M54 306H146M84 250L76 334M116 250L124 334M100 250V334" stroke="${o.skirtLine}" stroke-width="3" opacity=".55"/>`;
+  if(k==='teacher') s+=`<path d="M66 248 L134 248 L140 342 L60 342Z" fill="${o.skirt}"/>`;
+  s+=`<path d="M60 172 Q100 158 140 172 L148 262 L52 262Z" fill="${o.coat}"/>`;
+  s+=`<path d="M62 176 L46 252 L60 256 L74 190Z M138 176 L154 252 L140 256 L126 190Z" fill="${o.coat}"/>`;
+  s+=`<circle cx="52" cy="258" r="8" fill="${SK}"/><circle cx="148" cy="258" r="8" fill="${SK}"/>`;
+  if(k==='girl') s+=`<path d="M84 166 L100 204 L116 166Z" fill="#fff"/><path d="M100 196 L83 185 L83 207Z M100 196 L117 185 L117 207Z" fill="${o.ribbon}"/><circle cx="100" cy="196" r="5" fill="${o.ribbon}"/>`;
+  if(k==='boy') s+=`<rect x="86" y="158" width="28" height="16" rx="3" fill="${o.coat}" stroke="#000" stroke-opacity=".3"/>`+[190,212,234,254].map(y=>`<circle cx="100" cy="${y}" r="3.6" fill="${o.button||'#e8c35a'}"/>`).join('');
+  if(k==='teacher') s+=`<path d="M86 166 L100 214 L114 166Z" fill="#fff"/><circle cx="100" cy="206" r="4.5" fill="${o.accent}"/>`;
+  s+=`<rect x="92" y="140" width="16" height="28" fill="${SKS}"/>`;
+  s+=`<ellipse cx="100" cy="106" rx="44" ry="47" fill="${SK}"/>`;
+  const ry=k==='girl'?12:(k==='teacher'?8:9.5), E=o.eye;
+  s+=`<g class="eyes" style="animation-delay:${o.blink||0}s">`+
+     `<ellipse cx="81" cy="112" rx="8" ry="${ry}" fill="${E}"/><ellipse cx="119" cy="112" rx="8" ry="${ry}" fill="${E}"/>`+
+     `<circle cx="84" cy="${(112-ry/2.2).toFixed(1)}" r="3.2" fill="#fff"/><circle cx="122" cy="${(112-ry/2.2).toFixed(1)}" r="3.2" fill="#fff"/>`+
+     `<circle cx="79" cy="${(112+ry/2.5).toFixed(1)}" r="1.6" fill="#fff" opacity=".8"/><circle cx="117" cy="${(112+ry/2.5).toFixed(1)}" r="1.6" fill="#fff" opacity=".8"/>`+
+     `<path d="M71 ${112-ry+1} Q81 ${106-ry} 91 ${112-ry+2}M109 ${112-ry+2} Q119 ${106-ry} 129 ${112-ry+1}" stroke="#2a1a22" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+  if(k==='teacher') s+=`<path d="M70 95 L90 99 M130 95 L110 99" stroke="${H}" stroke-width="3" stroke-linecap="round"/>`;
+  s+=`<ellipse cx="73" cy="127" rx="7" ry="3.2" fill="#ff9aa8" opacity=".55"/><ellipse cx="127" cy="127" rx="7" ry="3.2" fill="#ff9aa8" opacity=".55"/>`;
+  s+=`<path class="m-closed" d="M94 134 Q100 139 106 134" stroke="#7a3340" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse class="m-open" cx="100" cy="135" rx="5" ry="4.2" fill="#9b2f45"/>`;
+  if(k==='girl') s+=`<path d="M54 94 C52 36 148 36 146 94Z" fill="${H}"/><path d="M52 86h14v62q-7 6-14 0zM134 86h14v62q-7 6-14 0z" fill="${H}"/>`;
+  if(k==='boy') s+=`<path d="M52 98 C48 36 152 36 148 98 L138 84 L128 99 L116 84 L104 101 L92 84 L80 99 L68 84 L58 99Z" fill="${H}"/><path d="M52 92 l4 34 l8-30z M148 92 l-4 34 l-8-30z" fill="${H}"/>`;
+  if(k==='teacher') s+=`<path d="M54 98 C50 40 150 40 146 98 C132 70 104 64 86 80 C76 88 64 94 54 98Z" fill="${H}"/><path d="M52 90h12v40q-6 5-12 0zM136 90h12v40q-6 5-12 0z" fill="${H}"/>`;
+  if(o.glasses) s+=`<g fill="none" stroke="#3a2a2a" stroke-width="2.6"><rect x="69" y="101" width="24" height="19" rx="4"/><rect x="107" y="101" width="24" height="19" rx="4"/><path d="M93 110h14"/></g>`;
+  if(o.kanzashi) s+=`<polygon points="${star(142,64,13,6,5,-80)}" fill="#e2486a"/><circle cx="142" cy="64" r="3" fill="#f7c25a"/>`;
+  if(o.oar) s+=`<path d="M150 250 L196 120" stroke="#8a5a32" stroke-width="7" stroke-linecap="round"/>`;
+  return s+'</svg>';
+}
+
+const PETS='<svg viewBox="0 0 80 70" aria-hidden="true"><path d="M14 30 L18 6 L32 22Z M66 30 L62 6 L48 22Z" fill="#fff" stroke="#333" stroke-width="2"/><ellipse cx="40" cy="40" rx="28" ry="24" fill="#fff" stroke="#333" stroke-width="2"/><path d="M18 26 Q26 14 36 22 Q30 34 18 34Z" fill="#e8913a"/><path d="M50 18 Q62 20 64 32 Q54 30 50 18Z" fill="#2b2b2b"/><circle cx="30" cy="40" r="3.5" fill="#333"/><circle cx="50" cy="40" r="3.5" fill="#333"/><path d="M37 48 Q40 51 43 48" stroke="#333" stroke-width="2" fill="none"/></svg>'+
+ '<svg viewBox="0 0 60 50" aria-hidden="true"><ellipse cx="30" cy="28" rx="20" ry="16" fill="#f6d55c"/><path d="M48 25 L59 29 L48 33Z" fill="#e8913a"/><circle cx="38" cy="22" r="3" fill="#333"/><path d="M14 30 Q24 21 31 35Z" fill="#e3b13a"/></svg>'+
+ '<svg viewBox="0 0 70 56" aria-hidden="true"><circle cx="16" cy="18" r="7" fill="#e8b98a"/><circle cx="54" cy="18" r="7" fill="#e8b98a"/><ellipse cx="35" cy="34" rx="28" ry="20" fill="#e8b98a"/><ellipse cx="35" cy="41" rx="18" ry="11" fill="#fff4e6"/><circle cx="26" cy="30" r="3" fill="#333"/><circle cx="44" cy="30" r="3" fill="#333"/><ellipse cx="35" cy="36" rx="3" ry="2" fill="#d97a7a"/></svg>';
+
+/* ---------- cast ---------- */
+const CAST={
+  kazu:{name:'和宮',color:'#ff8fab',pitch:1.5,rate:1.0,g:'f',svg:charSVG({kind:'girl',hair:'#1d1824',coat:'#5b3b7a',skirt:'#3e2a55',skirtLine:'#c9a7e8',ribbon:'#e2486a',eye:'#4a2a3a',kanzashi:true})},
+  kome:{name:'孝明（兄・京都校の生徒会長）',color:'#a9c1ff',pitch:.8,rate:1.0,g:'m',svg:charSVG({kind:'boy',hair:'#22202c',coat:'#5b3b7a',pants:'#3e2a55',eye:'#3a3a6a',button:'#f2d27a',blink:1.3})},
+  iemochi:{name:'家茂',color:'#86dcc0',pitch:1.05,rate:1.0,g:'m',svg:charSVG({kind:'boy',hair:'#2b2b38',coat:'#1c1f2e',pants:'#1c1f2e',eye:'#2f4a5a',blink:.7})},
+  atsu:{name:'篤姫先生',color:'#f2c14e',pitch:.95,rate:.95,g:'f',svg:charSVG({kind:'teacher',hair:'#3a2418',coat:'#8a2438',skirt:'#5e1a28',accent:'#f2c14e',eye:'#3a2418',glasses:true,blink:2.1})},
+  rower:{name:'大垣高ボート部',color:'#8ecbff',pitch:1.2,rate:1.15,g:'m',svg:charSVG({kind:'boy',hair:'#4a3020',coat:'#1f6fb2',pants:'#16507f',eye:'#3a2a1a',oar:true,blink:1.7})},
+  mob:{name:'まつりの見物客',color:'#d6cde2',pitch:1.35,rate:1.15,g:'f'}
+};
+
+/* ---------- backgrounds (1600x900) ---------- */
+const V='<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';
+function pine(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-9" y="-120" width="18" height="120" fill="#6b4a32"/><ellipse cx="0" cy="-130" rx="70" ry="24" fill="#2f5d3a"/><ellipse cx="-14" cy="-165" rx="56" ry="22" fill="#3a6e45"/><ellipse cx="10" cy="-196" rx="42" ry="18" fill="#467d50"/></g>`;}
+function tree(x,y,s,cols){let g=`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-8" y="-90" width="16" height="90" fill="#5a3e2a"/>`;[[0,-150,70],[-50,-115,50],[50,-118,52],[-20,-190,48],[30,-180,44]].forEach((c,i)=>{g+=`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${cols[i%cols.length]}"/>`});return g+'</g>';}
+const MAPLE=['#d8452e','#e8743a','#c22f45','#f0a33a'], GINKGO=['#f2c94c','#e8b93a','#f6d871'];
+
+const BG={
+  title:()=>V+`<defs><linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d4a"/><stop offset=".62" stop-color="#b8466a"/><stop offset="1" stop-color="#f2a65a"/></linearGradient></defs><rect width="1600" height="900" fill="url(#gT)"/><circle cx="1220" cy="270" r="120" fill="#ffe8c2" opacity=".9"/><path d="M0 700L200 560L380 660L560 520L760 650L980 540L1200 660L1400 560L1600 640V900H0Z" fill="#3a2244"/><path d="M0 790L260 700L520 770L800 690L1100 780L1360 710L1600 770V900H0Z" fill="#24162e"/>`+tree(160,820,1.3,['#7a2238','#5e1a30'])+tree(1460,840,1.5,['#7a2238','#5e1a30'])+'</svg>',
+  classroom:()=>V+`<defs><linearGradient id="gW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3f0"/><stop offset="1" stop-color="#e9f5fb"/></linearGradient></defs><rect width="1600" height="900" fill="#f1e4cc"/><rect y="690" width="1600" height="210" fill="#b98a5a"/><rect y="682" width="1600" height="12" fill="#8a6440"/>
+    <rect x="230" y="130" width="800" height="360" rx="6" fill="#8a6a44"/><rect x="246" y="146" width="768" height="328" fill="#2f5a46"/>
+    <text x="290" y="220" font-size="44" fill="#f4f4ec" font-family="'Yuji Syuku',serif">本日の連絡</text>
+    <text x="290" y="300" font-size="40" fill="#f4f4ec" font-family="'Yuji Syuku',serif">江戸学園との合体（公武合体）について</text>
+    <text x="290" y="380" font-size="34" fill="#ffd6e0" font-family="'Yuji Syuku',serif">転校する人：和宮</text>
+    <text x="980" y="450" font-size="28" fill="#f4f4ec" text-anchor="end" font-family="'Yuji Syuku',serif">十月二十日（日直・孝明）</text>
+    <rect x="1120" y="110" width="400" height="470" fill="url(#gW)"/><path d="M1320 110V580M1120 345H1520" stroke="#cdb48c" stroke-width="12"/><rect x="1120" y="110" width="400" height="470" fill="none" stroke="#cdb48c" stroke-width="16"/>
+    <path d="M1520 170 Q1400 200 1280 300" stroke="#5a3e2a" stroke-width="10" fill="none"/>`+
+    [[1440,190],[1380,215],[1330,250],[1290,290],[1470,230],[1400,260]].map((p,i)=>`<polygon points="${star(p[0],p[1],26,11,5,-90+i*12)}" fill="${MAPLE[i%4]}"/>`).join('')+
+    `<circle cx="640" cy="72" r="38" fill="#fff" stroke="#8a6a44" stroke-width="6"/><path d="M640 72V48M640 72L656 80" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#c79a62"><rect x="40" y="780" width="380" height="40" rx="6"/><rect x="1180" y="790" width="380" height="40" rx="6"/></g><g fill="#7a5a3a"><rect x="70" y="820" width="14" height="80"/><rect x="380" y="820" width="14" height="80"/><rect x="1210" y="830" width="14" height="70"/><rect x="1520" y="830" width="14" height="70"/></g></svg>`,
+  road:()=>V+`<defs><linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ef"/><stop offset="1" stop-color="#e8f4fa"/></linearGradient></defs><rect width="1600" height="900" fill="url(#gR)"/>
+    <path d="M0 560L240 430L460 520L700 400L940 510L1180 420L1400 500L1600 440V600H0Z" fill="#a9bccb"/><path d="M0 600L300 520L620 580L900 510L1240 590L1600 530V620H0Z" fill="#8fae9a"/>
+    <rect y="600" width="1600" height="300" fill="#9cc27a"/><path d="M730 600L870 600L1340 900L260 900Z" fill="#e6d3a3"/>`+
+    [[700,612,.32],[620,650,.5],[520,710,.75],[380,790,1.05],[170,900,1.5]].map(p=>pine(p[0],p[1],p[2])).join('')+
+    [[900,612,.32],[980,650,.5],[1080,710,.75],[1220,790,1.05],[1430,900,1.5]].map(p=>pine(p[0],p[1],p[2])).join('')+
+    `<g transform="translate(560 640)"><rect x="-8" y="-110" width="16" height="110" fill="#7a5a3a"/><rect x="-26" y="-190" width="52" height="96" fill="#f3ead6" stroke="#6b4a2a" stroke-width="4"/><text x="0" y="-160" font-size="24" text-anchor="middle" font-family="'Yuji Syuku',serif" fill="#2a1a10">中</text><text x="0" y="-134" font-size="24" text-anchor="middle" font-family="'Yuji Syuku',serif" fill="#2a1a10">山</text><text x="0" y="-108" font-size="24" text-anchor="middle" font-family="'Yuji Syuku',serif" fill="#2a1a10">道</text></g></svg>`,
+  river:()=>V+`<defs><linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9bd3f2"/><stop offset="1" stop-color="#f6e6cf"/></linearGradient><linearGradient id="gV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa0c4"/><stop offset="1" stop-color="#23597c"/></linearGradient></defs>
+    <rect width="1600" height="900" fill="url(#gS)"/><path d="M0 330L300 270L600 320L900 260L1250 310L1600 270V420H0Z" fill="#b7c6c0"/>
+    <rect y="380" width="1600" height="100" fill="#8a7a4a"/>`+
+    [[120,450,.9],[300,440,.75],[470,452,.95],[680,442,.7],[860,450,.9],[1040,440,.8],[1220,452,.95],[1400,444,.75],[1560,450,.9]].map((p,i)=>tree(p[0],p[1],p[2],[MAPLE[i%4],MAPLE[(i+1)%4],MAPLE[(i+2)%4]])).join('')+
+    `<g transform="translate(1320 470)"><rect x="-6" y="-80" width="12" height="80" fill="#5a3e24"/><rect x="-80" y="-130" width="160" height="56" fill="#f3ead6" stroke="#5a3e24" stroke-width="4"/><text x="0" y="-90" font-size="30" text-anchor="middle" font-family="'Yuji Syuku',serif" fill="#2a1a10">呂久の渡し</text></g>
+    <rect y="470" width="1600" height="430" fill="url(#gV)"/>
+    <g class="ripples" stroke="#cfe9f7" stroke-width="4" stroke-linecap="round" opacity=".55">`+
+    Array.from({length:26},(_,i)=>{const y=500+(i%9)*45, x=(i*173)%1840;return `<path d="M${x} ${y}h${60+(i%4)*30}"/>`}).join('')+`</g>`+
+    [[260,560,.5],[470,530,.4],[720,575,.55],[960,540,.42],[1180,585,.6],[1400,545,.45],[600,620,.7],[1030,630,.72],[1500,640,.75]].map(p=>`<g transform="translate(${p[0]} ${p[1]}) scale(${p[2]})"><path d="M-90 0H90L70 34Q0 44-70 34Z" fill="#7a4a2a"/><rect x="-4" y="-80" width="6" height="80" fill="#5a3e24"/><path d="M2 -80H52V-46H2Z" fill="#fff" stroke="#e2486a" stroke-width="4"/><circle cx="-30" cy="-20" r="14" fill="#ffe4d4"/><rect x="-42" y="-10" width="24" height="12" fill="#1f6fb2"/></g>`).join('')+'</svg>',
+  miedera:()=>V+`<defs><linearGradient id="gM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0f2"/><stop offset="1" stop-color="#f7ecd8"/></linearGradient></defs><rect width="1600" height="900" fill="url(#gM)"/>
+    <rect y="620" width="1600" height="280" fill="#d9c7a3"/><path d="M700 620H900L1150 900H450Z" fill="#e6d6b4"/>
+    <g transform="translate(800 470)"><rect x="-120" y="-150" width="240" height="22" fill="#d23a3a"/><rect x="-140" y="-176" width="280" height="26" rx="6" fill="#d23a3a"/><rect x="-96" y="-128" width="20" height="200" fill="#d23a3a"/><rect x="76" y="-128" width="20" height="200" fill="#d23a3a"/><rect x="-36" y="-150" width="72" height="60" fill="#2a2a30"/><text x="0" y="-108" font-size="22" text-anchor="middle" fill="#f2d27a" font-family="'Yuji Syuku',serif">美江神社</text></g>`+
+    [[-40,0],[260,1],[1060,1],[1340,0]].map(([x,f])=>`<g transform="translate(${x} 0)"><rect y="360" width="300" height="270" fill="#f1e6d2"/><path d="M-20 370L150 290L320 370Z" fill="#4a4a58"/><rect y="440" width="300" height="16" fill="#4a4a58"/><g stroke="#6b4a2a" stroke-width="5">${[30,60,90,120,150,180,210,240,270].map(v=>`<path d="M${v} 470V620"/>`).join('')}</g><rect x="${f?30:180}" y="470" width="90" height="150" fill="#3a2e30"/></g>`).join('')+
+    `<g transform="translate(330 300)"><rect x="0" y="0" width="120" height="240" fill="#2e3b6a"/><text x="60" y="70" font-size="52" text-anchor="middle" fill="#fff" font-family="'Yuji Syuku',serif">美</text><text x="60" y="130" font-size="52" text-anchor="middle" fill="#fff" font-family="'Yuji Syuku',serif">江</text><text x="60" y="190" font-size="52" text-anchor="middle" fill="#fff" font-family="'Yuji Syuku',serif">寺</text><text x="60" y="232" font-size="30" text-anchor="middle" fill="#f2d27a" font-family="'Yuji Syuku',serif">宿</text></g>
+    <path d="M0 250 Q400 300 800 250 T1600 250" stroke="#333" stroke-width="3" fill="none"/>`+
+    [100,300,500,700,900,1100,1300,1500].map((x,i)=>`<g transform="translate(${x} ${270+Math.sin(i)*14})"><rect x="-3" y="-14" width="6" height="14" fill="#333"/><ellipse cx="0" cy="18" rx="22" ry="30" fill="#e2483a"/><path d="M-22 18H22" stroke="#7a1a1a" stroke-width="3"/></g>`).join('')+'</svg>',
+  school:()=>V+`<defs><linearGradient id="gE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d9f5"/><stop offset="1" stop-color="#eef7fb"/></linearGradient></defs><rect width="1600" height="900" fill="url(#gE)"/>
+    <rect x="200" y="230" width="1200" height="420" fill="#f6f4ee"/><rect x="200" y="230" width="1200" height="18" fill="#d9d4c8"/>
+    <g fill="#8fc3e3">${[0,1,2].map(r=>[0,1,2,3,4,5,6,7,8,9].map(c=>`<rect x="${240+c*114}" y="${280+r*110}" width="80" height="70" rx="4"/>`).join('')).join('')}</g>
+    <rect x="720" y="120" width="160" height="140" fill="#f6f4ee"/><circle cx="800" cy="190" r="44" fill="#fff" stroke="#8a8a92" stroke-width="6"/><path d="M800 190V160M800 190L822 200" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+    <rect y="640" width="1600" height="260" fill="#d6d2c4"/>`+
+    tree(110,700,1.6,GINKGO)+tree(1490,700,1.6,GINKGO)+tree(330,660,.9,GINKGO)+tree(1270,660,.9,GINKGO)+
+    `<rect x="40" y="420" width="90" height="320" fill="#9a968e"/><rect x="1470" y="420" width="90" height="320" fill="#9a968e"/><rect x="52" y="470" width="66" height="200" fill="#efeadf"/><text x="85" y="520" font-size="36" text-anchor="middle" font-family="'Yuji Syuku',serif" fill="#2a2a30">江</text><text x="85" y="565" font-size="36" text-anchor="middle" font-family="'Yuji Syuku',serif" fill="#2a2a30">戸</text><text x="85" y="610" font-size="36" text-anchor="middle" font-family="'Yuji Syuku',serif" fill="#2a2a30">学</text><text x="85" y="655" font-size="36" text-anchor="middle" font-family="'Yuji Syuku',serif" fill="#2a2a30">園</text></svg>`,
+  epi:()=>V+`<defs><linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a5a"/><stop offset=".6" stop-color="#c0607a"/><stop offset="1" stop-color="#f0b070"/></linearGradient></defs><rect width="1600" height="900" fill="url(#gP)"/>
+    <rect y="700" width="1600" height="200" fill="#4a3a2a"/>`+
+    tree(220,760,1.7,MAPLE)+tree(1380,760,1.8,MAPLE)+tree(470,720,1.0,MAPLE)+tree(1130,720,1.05,MAPLE)+
+    `<rect x="590" y="740" width="420" height="50" rx="6" fill="#6e6a70"/><path d="M640 760 L640 300 Q640 250 700 250 L900 250 Q960 250 960 300 L960 760Z" fill="#9a979e"/><path d="M660 740 L660 310 Q660 270 706 270 L894 270 Q940 270 940 310 L940 740Z" fill="#b0adb4"/></svg>`
+};
+
+/* ---------- procession strip ---------- */
+function procSVG(){
+  const coats=['#5b3b7a','#7a2d3a','#3d5a80','#1c1f2e'], hairs=['#1d1824','#3a2418','#2b2b38'];
+  let x=40, g='';
+  for(let i=0;i<64;i++){
+    if(i===32){
+      g+=`<g transform="translate(${x} 0)"><g class="walk" style="animation-duration:.6s">
+        <path d="M0 96H300" stroke="#5a4030" stroke-width="9" stroke-linecap="round"/>
+        <path d="M92 60L150 24L208 60Z" fill="#3a2418" stroke="#c9a14a" stroke-width="3"/>
+        <rect x="96" y="58" width="108" height="92" rx="6" fill="#2a1a12" stroke="#c9a14a" stroke-width="4"/>
+        <rect x="120" y="74" width="60" height="50" fill="#f6e7c8"/>
+        <circle cx="150" cy="104" r="15" fill="#ffe4d4"/><path d="M135 102C135 82 165 82 165 102Z" fill="#1d1824"/><path d="M134 98h6v18h-6zM160 98h6v18h-6z" fill="#1d1824"/>
+        <polygon points="${star(166,86,7,3,5,-80)}" fill="#e2486a"/>
+        <path d="M186 6 Q246 -24 306 6Z" fill="#e2486a"/><path d="M246 -8V90" stroke="#5a4030" stroke-width="3"/>
+        ${[24,276].map(bx=>`<g transform="translate(${bx} 190)"><rect x="-8" y="-30" width="6" height="30" fill="#333"/><rect x="2" y="-30" width="6" height="30" fill="#333"/><rect x="-12" y="-76" width="24" height="48" rx="6" fill="#1c1f2e"/><circle cx="0" cy="-90" r="15" fill="#ffe4d4"/><path d="M-15 -90a15 15 0 0 1 30 0Z" fill="#2b2b38"/></g>`).join('')}
+      </g></g>`;
+      x+=330; continue;
+    }
+    const c=coats[i%4], h=hairs[i%3], flag=i%6===2, girl=i%2===0;
+    g+=`<g transform="translate(${x} 190)"><g class="walk" style="animation-delay:${-(i%5)*.09}s">`+
+      (flag?`<path d="M12 -40V-158" stroke="#5a4030" stroke-width="3"/><rect x="12" y="-158" width="36" height="48" fill="#fff" stroke="#e2486a" stroke-width="3"/><text x="30" y="-124" font-size="28" text-anchor="middle" fill="#e2486a" font-family="'Yuji Syuku',serif">京</text>`:'')+
+      `<rect x="-8" y="-30" width="6" height="30" fill="${girl?'#ffe4d4':'#333'}"/><rect x="2" y="-30" width="6" height="30" fill="${girl?'#ffe4d4':'#333'}"/>`+
+      (girl?`<path d="M-15 -44H15L19 -24H-19Z" fill="#3e2a55"/>`:'')+
+      `<rect x="-12" y="-76" width="24" height="36" rx="6" fill="${c}"/><circle cx="0" cy="-90" r="15" fill="#ffe4d4"/>`+
+      (girl?`<path d="M-17 -88C-17 -112 17 -112 17 -88V-66H11V-88H-11V-66H-17Z" fill="${h}"/>`:`<path d="M-15 -90a15 15 0 0 1 30 0Z" fill="${h}"/>`)+
+      `</g></g>`;
+    x+=48;
+  }
+  return `<svg viewBox="0 -40 ${x+40} 240" aria-hidden="true">${g}</svg>`;
+}
+
+/* ---------- scenes ---------- */
+function chip(text,fact){const d=document.createElement('div');d.className='chip'+(fact?' fact':'');d.textContent=text;chipL.appendChild(d);}
+function overlay(html){const d=document.createElement('div');d.innerHTML=html;while(d.firstChild)overL.appendChild(d.firstChild);}
+
+/* extra backgrounds for episode 2 */
+function house2(x,w,wall,sign){return `<g transform="translate(${x} 0)"><rect y="470" width="${w}" height="190" fill="${wall}"/><g stroke="#6b4a2a" stroke-width="5">${Array.from({length:Math.floor(w/30)},(_,i)=>`<path d="M${15+i*30} 520V660"/>`).join('')}</g><rect y="452" width="${w}" height="22" fill="#4a4a58"/><rect x="10" y="300" width="${w-20}" height="152" fill="${wall}"/><g fill="#6b4a2a">${Array.from({length:Math.floor((w-40)/40)},(_,i)=>`<rect x="${30+i*40}" y="340" width="26" height="70"/>`).join('')}</g><path d="M-14 312L${w/2} 250L${w+14} 312Z" fill="#4a4a58"/>${sign?`<rect x="${w/2-50}" y="482" width="100" height="34" fill="#2a1a10"/><text x="${w/2}" y="508" font-size="22" text-anchor="middle" fill="#f2d27a" font-family="'Yuji Syuku',serif">${sign}</text>`:''}</g>`;}
+function house1(x,w,wall){return `<g transform="translate(${x} 0)"><path d="M10 300H${w-10}V452H10Z" fill="#b9a988" stroke="#7a6a4a" stroke-width="4"/><path d="M${w*0.25} 452L${w*0.4} 330M${w*0.75} 452L${w*0.6} 330" stroke="#6b4a2a" stroke-width="10"/><path d="M10 330H${w-10}M10 380H${w-10}M10 420H${w-10}" stroke="#8a7a5a" stroke-width="3"/><rect y="470" width="${w}" height="190" fill="${wall}"/><path d="M-14 482L${w/2} 440L${w+14} 482Z" fill="#4a4a58"/><g stroke="#6b4a2a" stroke-width="5">${Array.from({length:Math.floor(w/30)},(_,i)=>`<path d="M${15+i*30} 520V660"/>`).join('')}</g></g>`;}
+Object.assign(BG,{
+  room:()=>V+`<defs><linearGradient id="gRm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6a46a"/><stop offset="1" stop-color="#ffd9a8"/></linearGradient></defs>
+    <rect width="1600" height="900" fill="#efe3f2"/><rect y="700" width="1600" height="200" fill="#c9a98a"/><rect y="692" width="1600" height="10" fill="#a8866a"/>
+    <rect x="120" y="140" width="420" height="380" fill="url(#gRm)"/><path d="M330 140V520M120 330H540" stroke="#fff" stroke-width="12"/><rect x="120" y="140" width="420" height="380" fill="none" stroke="#fff" stroke-width="16"/>
+    <path d="M100 120 Q330 180 560 120V560Q520 540 500 560V160Q330 200 160 160V560Q140 540 100 560Z" fill="#e7a3b8" opacity=".85"/>
+    <rect x="660" y="180" width="300" height="200" rx="8" fill="#fff" stroke="#d9c4dc" stroke-width="6"/><text x="810" y="270" font-size="44" text-anchor="middle" fill="#5b3b7a" font-family="'Yuji Syuku',serif">京都</text><text x="810" y="330" font-size="26" text-anchor="middle" fill="#e2486a" font-family="'Zen Maru Gothic',sans-serif">おこしやす</text>
+    <rect x="1040" y="420" width="420" height="22" fill="#a8866a"/><rect x="1060" y="442" width="16" height="258" fill="#8a6a4a"/><rect x="1424" y="442" width="16" height="258" fill="#8a6a4a"/>
+    <g transform="translate(1120 360)"><ellipse cx="0" cy="40" rx="44" ry="36" fill="#fff" stroke="#333" stroke-width="3"/><path d="M-36 18L-30 -16L-10 6Z M36 18L30 -16L10 6Z" fill="#fff" stroke="#333" stroke-width="3"/><path d="M-30 12Q-18 -2 -6 10Q-14 26 -30 26Z" fill="#e8913a"/><circle cx="-14" cy="34" r="4" fill="#333"/><circle cx="14" cy="34" r="4" fill="#333"/></g>
+    <g transform="translate(1340 330)"><circle r="70" fill="none" stroke="#fffbe8" stroke-width="22"/><circle r="70" fill="none" stroke="#ffffff" stroke-width="6" opacity=".9"/><rect x="-5" y="70" width="10" height="300" fill="#555"/></g>
+    <g fill="#ffcf5a">${[[700,90],[820,110],[940,90],[1060,110],[1180,90],[1300,110],[1420,90]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="12"/>`).join('')}</g><path d="M640 80Q1040 140 1480 80" stroke="#7a6a8a" stroke-width="3" fill="none"/></svg>`,
+  akasakaFront:()=>V+`<rect width="1600" height="900" fill="#bfe3f5"/><rect y="640" width="1600" height="260" fill="#e2d2ae"/>`+
+    house2(0,330,'#f3e8d4','旅籠')+house2(350,300,'#efe2cc','本陣')+house2(670,320,'#f3e8d4','茶屋')+house2(1010,280,'#efe2cc','')+house2(1310,320,'#f3e8d4','旅籠')+
+    `<g transform="translate(800 120)"><rect x="-230" y="-50" width="460" height="80" rx="10" fill="#fff" opacity=".9"/><text x="0" y="6" font-size="44" text-anchor="middle" fill="#2a1a10" font-family="'Yuji Syuku',serif">中山道 赤坂宿</text></g></svg>`,
+  akasakaBack:()=>V+`<rect width="1600" height="900" fill="#bfe3f5"/><rect y="640" width="1600" height="260" fill="#cdbd98"/>`+
+    house1(0,330,'#e2d6be')+house1(350,300,'#ddd0b6')+house1(670,320,'#e2d6be')+house1(1010,280,'#ddd0b6')+house1(1310,320,'#e2d6be')+
+    `<g transform="translate(800 120)"><rect x="-230" y="-50" width="460" height="80" rx="10" fill="#2a1a10" opacity=".85"/><text x="0" y="6" font-size="44" text-anchor="middle" fill="#ffd36b" font-family="'Yuji Syuku',serif">赤坂宿（裏側）</text></g></svg>`,
+  festival:()=>BG.miedera().replace('#bfe0f2','#3e2e6e').replace('#f7ecd8','#f09a6a').replace(/#e2483a/g,'#ff6a4a')
+});
+
+/* live-stream overlay */
+const EYE='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>';
+function liveUI(){
+  overlay(`<div class="live" style="position:absolute"><div class="lv-top"><span class="lv-badge">LIVE</span><span class="lv-view">${EYE}<span class="lvViewers">0</span>人が視聴中</span></div>
+    <div class="lv-acc"><span class="lv-av">和</span><span><b>かずのみや channel</b><br><span class="lv-fol">フォロワー <span class="lvFol">0</span></span></span></div></div>
+    <div class="lv-chat" style="position:absolute"></div>`);
+}
+function lerp(a,b,p){return a+(b-a)*Math.max(0,Math.min(1,p));}
+function liveUpdate(sc,t){
+  const vw=overL.querySelector('.lvViewers'), fo=overL.querySelector('.lvFol'), box=overL.querySelector('.lv-chat');
+  if(vw){let v=sc.viewers[0];for(let i=1;i<sc.viewers.length;i++){const a=sc.viewers[i-1],b=sc.viewers[i];if(t>=a[0])v=Math.round(lerp(a[1],b[1],(t-a[0])/(b[0]-a[0])));}vw.textContent=(typeof v==='number'?v:v[1]).toLocaleString('ja-JP');}
+  if(fo){const f=sc.followers;fo.textContent=Math.round(lerp(f[0],f[1],(t-f[2])/(f[3]-f[2]))).toLocaleString('ja-JP');}
+  if(box&&sc.chat){
+    sc._shown=sc._shown||new Set();
+    if(sc._box!==box){sc._box=box;sc._shown=new Set();}
+    sc.chat.forEach((c,k)=>{if(t>=c[0]&&!sc._shown.has(k)){sc._shown.add(k);
+      const m=document.createElement('div');m.className='msg'+(c[3]?' sc':'');
+      const u=document.createElement('span');u.className='u';u.textContent=c[1];const x=document.createElement('span');x.textContent=c[2];
+      m.append(u,x);box.appendChild(m);while(box.children.length>7)box.removeChild(box.firstChild);}});
+  }
+}
+function wipe(){
+  overlay('<div class="wipe" style="position:absolute"><div data-id="kazu"></div></div>');
+  const el=overL.querySelector('.wipe [data-id]');mountActor('kazu',el);
+}
+const FOOD='<svg viewBox="0 0 600 260" aria-hidden="true"><path d="M0 120H600V260H0Z" fill="#c8323c"/><path d="M0 120H600" stroke="#9a2028" stroke-width="8"/>'+
+  '<ellipse cx="170" cy="150" rx="150" ry="22" fill="#fff" opacity=".9"/><ellipse cx="140" cy="100" rx="78" ry="58" fill="#e6d86a"/><g stroke="#8ab04a" stroke-width="6" fill="none" opacity=".85"><path d="M140 42Q110 100 140 158"/><path d="M140 42Q170 100 140 158"/><path d="M140 42Q80 100 100 150"/><path d="M140 42Q200 100 180 150"/></g>'+
+  '<path d="M220 140L300 140L262 82Z" fill="#f4f0c8" stroke="#d8cf7a" stroke-width="4"/><path d="M228 136L292 136" stroke="#e8e2a0" stroke-width="6"/>'+
+  '<ellipse cx="440" cy="150" rx="130" ry="20" fill="#fff" opacity=".9"/>'+
+  [[400,110],[470,104],[436,72]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="38" fill="#f08a24"/><circle cx="${p[0]-12}" cy="${p[1]-10}" r="9" fill="#ffc07a" opacity=".7"/><polygon points="${star(p[0],p[1]-34,16,6,4,-45)}" fill="#4a7a3a"/>`).join('')+'</svg>';
+
+const SCENES=[
+  {name:'オープニング',dur:7,bg:'title',fx:'hearts',
+   setup(){overlay('<div class="titlecard" style="position:absolute"><p class="kicker">江戸学園に転校した和宮さん、配信はじめました</p><h1>インフルエンサー<br>和宮</h1><p class="ep">第二話「映える中山道」</p></div>');},
+   lines:[]},
+  {name:'初配信',dur:25,bg:'room',fx:'hearts',
+   setup(){addActor('kazu',30);const a=actors.kazu;a.style.height='160%';a.style.bottom='-62%';liveUI();},
+   viewers:[[0,3],[6,420],[12,8600],[25,15000]],followers:[0,15000,11,13],
+   update(t){liveUpdate(this,t);},
+   events:[{t:11,fn:()=>chip('フォロワー 15,000人突破')},{t:16,fn:()=>chip('史実：降嫁の行列は総勢15,000人',1)}],
+   chat:[[1,'kyoto_fan','待機！'],[2.5,'名無しの町人','初見です'],[4,'mikeneko_kazu','にゃー（飼い猫です）'],[7,'edo_student','京都弁かわいい'],[9,'名無しの町人','転校生の子だ！'],[12,'nakasendo_love','25日歩いた人？'],[13.5,'iemochi_official','応援してます（生徒会長）',1],[17,'名無しの町人','同じ人数で草'],[19,'hime_cut','姫カット本物？'],[22,'kyoto_fan','映えスポット気になる']],
+   lines:[
+    {t:.5,who:'kazu',text:'みなさん、こんにちは～。京都から江戸学園に転校してきた、かずのみやです。'},
+    {t:6,who:'kazu',text:'今日から配信はじめます。「かずのみや channel」、よろしゅうおたの申します～。'},
+    {t:11,who:null,text:'転校のときの大行列が話題になり、フォロワーは一晩で1万5000人に。'},
+    {t:16,who:'kazu',text:'えっ、1万5000人！？ 行列の人数とおんなじやん……'},
+    {t:20.5,who:'kazu',text:'今日は、中山道で見つけた「映えスポット」を紹介していくね。'}
+   ]},
+  {name:'赤坂宿ルームツアー',dur:25,bg:'akasakaFront',fx:null,actors:[['kazu',16]],
+   setup(){liveUI();},
+   viewers:[[0,15000],[12,21000],[25,38000]],followers:[15000,22000,0,25],
+   update(t){liveUpdate(this,t);},
+   events:[{t:12,fn:()=>{bgL.innerHTML=BG.akasakaBack();}},{t:19.5,fn:()=>chip('史実：8月から2か月足らずの突貫工事',1)}],
+   chat:[[2,'名無しの町人','きれい'],[4,'nakasendo_love','江戸の町並み最高'],[8,'edo_student','2か月で！？'],[13,'名無しの町人','ん？'],[15.5,'kyoto_fan','平屋で草'],[16.5,'hae_hunter','元祖・映え'],[18,'名無しの町人','背景セットで草'],[21,'rekishi_otaku','これガチの史実です'],[23,'edo_student','江戸時代の加工アプリ']],
+   lines:[
+    {t:.5,who:'kazu',text:'1か所目は美濃の赤坂宿。見て、この町並み！ ぜんぶ2階建てで、めっちゃ映えてる～。'},
+    {t:6.5,who:null,text:'和宮の宿泊が急に決まり、赤坂宿は2か月足らずで町並みを整えた。'},
+    {t:12,who:'kazu',text:'……あれ？ 裏から見たら……'},
+    {t:15,who:'kazu',text:'1階建てやん！？ 表だけ2階に見せてたん！？'},
+    {t:19.5,who:null,text:'これが本当にあった「お嫁入普請」。表だけ2階建てに見せる突貫工事だった。'}
+   ]},
+  {name:'美江寺グルメ',dur:27,bg:'miedera',fx:null,actors:[['kazu',20]],
+   setup(){liveUI();overlay(`<div class="food" style="position:absolute">${FOOD}</div>`);},
+   viewers:[[0,38000],[27,52000]],followers:[22000,36000,0,27],
+   update(t){liveUpdate(this,t);},
+   events:[{t:5,fn:()=>chip('真桑瓜（瑞穂市真桑）')},{t:8,fn:()=>chip('史実：1575年 信長が真桑瓜を献上',1)},{t:17,fn:()=>chip('富有柿（瑞穂市居倉）')},{t:19.5,fn:()=>chip('史実：明治25年「富有」と命名',1)}],
+   chat:[[2,'名無しの町人','飯テロ来た'],[6,'edo_student','メロンのご先祖！？'],[8.5,'nobunaga_oda','余も好物である',1],[12,'kyoto_fan','食べたい'],[14,'basho_haiku','一句詠みました'],[18,'mizuho_local','富有柿うまいよね'],[20.5,'名無しの町人','瑞穂市行きたい'],[24,'hae_hunter','物産展して']],
+   lines:[
+    {t:.5,who:'kazu',text:'2か所目は美濃の美江寺。地元の名産、食レポしていきます！'},
+    {t:5,who:'kazu',text:'こちらは真桑瓜。メロンのご先祖さまで、信長さまも献上したんやって。'},
+    {t:11,who:'kazu',text:'いただきます……ん～、さっぱり甘い！ 芭蕉さんも句に詠んだ味やね。'},
+    {t:17,who:'kazu',text:'こっちは居倉生まれの富有柿。名前がついたんは明治25年なんよ。'},
+    {t:22.5,who:null,text:'真桑瓜はプリンスメロンの親。富有柿の原木は、いまも居倉に残っている。'}
+   ]},
+  {name:'宿場まつりコラボ',dur:25,bg:'festival',fx:'hearts',
+   setup(){overlay(`<div class="proc" style="position:absolute">${procSVG()}</div>`);liveUI();wipe();},
+   viewers:[[0,52000],[10,88000],[25,120000]],followers:[36000,61000,0,25],
+   update(t){liveUpdate(this,t);},
+   events:[{t:3.5,fn:()=>chip('美江寺宿場まつり（5月）')},{t:6,fn:()=>chip('史実：総勢200名の和宮行列を再現',1)}],
+   chat:[[4,'mizuho_local','和宮行列！'],[6,'名無しの町人','本人で草'],[9,'edo_student','小中学生かわいい'],[11,'kyoto_fan','本人登場は胸熱'],[15,'名無しの町人','200人もすごい'],[17,'iemochi_official','コラボ待ってます',1],[21,'hime_cut','尊い'],[22.5,'edo_student','てぇてぇ']],
+   lines:[
+    {t:.5,who:null,text:'5月、美江寺宿場まつり。'},
+    {t:3.5,who:'kazu',text:'見て見て、和宮行列やって！ 総勢200人で、わたしのお嫁入りを再現してくれてはる！'},
+    {t:10,who:'mob',text:'本人が来てるー！'},
+    {t:13,who:'kazu',text:'みんなありがとう～。本物は1万5000人やったけど、200人でもじゅうぶん映えてるよ！'},
+    {t:20,who:'kazu',text:'次は家茂くんともコラボしたいなぁ。'}
+   ]},
+  {name:'篤姫先生、乱入',dur:26,bg:'room',fx:null,actors:[['kazu',28],['atsu',72]],
+   setup(){liveUI();},
+   viewers:[[0,120000],[5,180000],[26,186100]],followers:[61000,186100,4,24],
+   update(t){liveUpdate(this,t);},
+   events:[{t:15,fn:()=>chip('史実：沿道の家へ実際に出された注意事項',1)}],
+   chat:[[4.5,'名無しの町人','誰！？'],[6.5,'edo_student','担任キター'],[9,'kyoto_fan','先生美人'],[11,'atsuhime_fan','篤姫様！',1],[13,'名無しの町人','正論で草'],[16.5,'rekishi_otaku','ルールが江戸時代で草'],[18.5,'edo_student','先生もチャンネル作って'],[20.5,'名無しの町人','嫁姑バトル'],[23,'hime_cut','神回']],
+   lines:[
+    {t:.5,who:'kazu',text:'今日の配信はここまで～。最後に、次回の……'},
+    {t:4,who:'atsu',text:'和宮さん。'},
+    {t:6,who:'kazu',text:'ひゃっ、篤姫先生！？'},
+    {t:8.5,who:'atsu',text:'配信は届け出が必要よ。それに、映り込む人への配慮が足りないわね。'},
+    {t:15,who:'atsu',text:'男子の見物は禁止、音と煙は出さない、犬はつなぐ。江戸学園の流儀は、まずそこからよ。'},
+    {t:21.5,who:'kazu',text:'（……先生のほうが、コメントで大人気になってる）'}
+   ]},
+  {name:'次回予告',dur:17,bg:'river',fx:'maple',actors:[['kazu',50]],
+   setup(){liveUI();},
+   viewers:[[0,186100],[17,200000]],followers:[186100,200000,0,12],
+   update(t){liveUpdate(this,t);},
+   events:[{t:5,fn:()=>chip('小簾紅園の例祭：4月26日・10月26日')},{t:14,fn:()=>overlay('<div class="endcard" style="position:absolute"><b>第二話 おわり</b><span>次回「紅葉ライブ in 小簾紅園」</span><span>原案：吉本新聞ミニコミ 第3・6・7・9・21・22号　／　史実をもとにしたフィクションです</span></div>')}],
+   chat:[[2,'kyoto_fan','絶対見る'],[6.5,'mizuho_local','例祭行きたい'],[9,'名無しの町人','紅葉楽しみ'],[11.5,'edo_student','登録した'],[12.5,'hae_hunter','高評価押した']],
+   lines:[
+    {t:.5,who:'kazu',text:'次回は呂久の小簾紅園から、紅葉ライブ配信するね！'},
+    {t:5,who:null,text:'小簾紅園では毎年4月26日と10月26日に、和宮をしのぶ例祭が開かれている。'},
+    {t:10.5,who:'kazu',text:'チャンネル登録と高評価、よろしゅうおたの申します～！'}
+   ]}
+];
+
+const FACTS=[
+  ['フォロワーが一晩で1万5000人','和宮の降嫁行列は総勢15,000人、長さ50km。1つの宿場を通るのに4日かかった','第3号'],
+  ['赤坂宿のルームツアー。裏から見ると1階建て','宿泊が急に決まり、8月から2か月足らずで町並みを整えた「お嫁入普請」。表だけ2階建てに見せた','第22号'],
+  ['真桑瓜の食レポ','1575年に信長が真桑瓜を献上。芭蕉も句に詠んだ。真桑瓜はプリンスメロンの親','第6号・第7号'],
+  ['居倉生まれの富有柿','富有柿は瑞穂市居倉が発祥。明治25年に「富有」と命名され、原木がいまも残る','第9号'],
+  ['宿場まつりで本人とコラボ','美江寺宿場まつりでは、地元の小中学生や市民の仮装で総勢200名・長さ200mの和宮行列を再現','第3号'],
+  ['篤姫先生の「江戸学園の流儀」','和宮の通行時、沿道の家には「男子の見物禁止」「音・煙を出さない」「犬をつなぐ」などの注意が出た','第22号'],
+  ['次回は小簾紅園から紅葉ライブ','呂久の渡し跡の小簾紅園には和宮の歌碑があり、毎年4月26日と10月26日に例祭が開かれる','第3号・第21号']
+];
+
+
+/* ---------- engine ---------- */
+let starts=[], TOTAL=0;
+SCENES.forEach(s=>{starts.push(TOTAL);TOTAL+=s.dur;});
+let T=0, playing=false, cur=-1, curLine=-2, fired=new Set(), actors={}, lastNow=0, ended=false;
+
+function mountActor(id,el){
+  el.classList.add('actor');el.innerHTML=CAST[id].svg;actors[id]=el;
+}
+function addActor(id,x){
+  const el=document.createElement('div');el.style.left=x+'%';actL.appendChild(el);mountActor(id,el);
+}
+function build(i){
+  cur=i;const sc=SCENES[i];
+  bgL.innerHTML=BG[sc.bg]();actL.innerHTML='';overL.innerHTML='';chipL.innerHTML='';actors={};
+  (sc.actors||[]).forEach(a=>addActor(a[0],a[1]));
+  if(sc.setup)sc.setup();
+  fired=new Set();curLine=-2;sub.hidden=true;
+  fx.set(sc.fx);
+  $('sceneName').textContent=sc.name;
+  document.querySelectorAll('.chapters button').forEach((b,k)=>b.classList.toggle('on',k===i));
+}
+function sceneAt(t){let i=0;for(let k=0;k<starts.length;k++)if(t>=starts[k])i=k;return i;}
+function fmt(s){s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+
+function showLine(L){
+  sub.hidden=false;
+  if(L.who){sub.classList.remove('narr');whoEl.textContent=CAST[L.who].name;sub.style.setProperty('--who',CAST[L.who].color);}
+  else sub.classList.add('narr');
+  Object.keys(actors).forEach(id=>actors[id].classList.toggle('dim',!!L.who&&!!actors[L.who]&&id!==L.who));
+  lineDone=false;
+  if(playing&&voiceOn)speak(L);else hush();
+}
+function subtitles(sc,lt){
+  let k=-1;sc.lines.forEach((L,j)=>{if(L.t<=lt)k=j;});
+  if(k!==curLine){curLine=k;Object.values(actors).forEach(a=>a.classList.remove('talking'));if(k>=0)showLine(sc.lines[k]);else sub.hidden=true;}
+  if(k>=0){
+    const L=sc.lines[k], n=Math.floor((lt-L.t)*26)+1;
+    subText.textContent=L.text.slice(0,n);
+    const a=L.who&&actors[L.who];
+    if(a)a.classList.toggle('talking',playing&&(n<L.text.length||(voiceOn&&speaking))&&L.text[0]!=='（');
+    sub.classList.toggle('voiced',playing&&voiceOn&&speaking);
+  }
+}
+function tick(now){
+  let dt=lastNow?Math.min(.1,(now-lastNow)/1000):0;lastNow=now;
+  if(playing){
+    let nt=T+dt;
+    // while a line is being read aloud, hold the clock just before the next line (or the scene end)
+    if(voiceOn&&speaking&&cur>=0){
+      if(performance.now()>speakDeadline){speaking=false;}
+      else{
+        const sc=SCENES[cur], lt=T-starts[cur], nx=sc.lines.find(L=>L.t>lt+1e-6);
+        const lim=starts[cur]+(nx?nx.t:sc.dur)-.05;
+        if(nt>lim)nt=Math.max(T,lim);
+      }
+    }
+    T=nt;
+    if(T>=TOTAL){T=TOTAL-.001;ended=true;setPlaying(false);}
+  }
+  const i=sceneAt(T);if(i!==cur)build(i);
+  const sc=SCENES[i], lt=T-starts[i];
+  (sc.events||[]).forEach((e,k)=>{if(lt>=e.t&&!fired.has(k)){fired.add(k);e.fn();}});
+  if(sc.update)sc.update(lt);
+  subtitles(sc,lt);
+  segs.forEach((s,k)=>{const p=k<i?100:(k>i?0:lt/SCENES[k].dur*100);s.firstChild.style.width=p+'%';});
+  $('clock').textContent=fmt(T);
+  fx.step(playing?dt:0);
+  requestAnimationFrame(tick);
+}
+function setPlaying(p){
+  playing=p;stage.classList.toggle('paused',!p);
+  $('cover').hidden=p;
+  $('playLabel').textContent=p?'一時停止':(ended?'もう一度':'再生');
+  $('play').setAttribute('aria-label',p?'一時停止':'再生');
+  $('playIcon').innerHTML=p?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4l13 8-13 8z"/>';
+  if(p&&bgmOn)bgm.start();else bgm.stop();
+  if(!p)hush();
+  // resuming mid-line: read the current line again unless it already finished
+  if(p&&curLine>=0&&voiceOn&&!lineDone&&SCENES[cur])speak(SCENES[cur].lines[curLine]);
+}
+function seek(i){
+  hush();lineDone=false;
+  ended=false;T=starts[i]+.001;build(i);
+}
+function toggle(){
+  if(ended){ended=false;seek(0);setPlaying(true);return;}
+  setPlaying(!playing);
+}
+
+/* ---------- particles ---------- */
+const fx={cv:$('fx'),type:null,ps:[],w:0,h:0,
+  resize(){const r=stage.getBoundingClientRect(),d=window.devicePixelRatio||1;this.w=r.width;this.h=r.height;this.cv.width=r.width*d;this.cv.height=r.height*d;this.ctx=this.cv.getContext('2d');this.ctx.setTransform(d,0,0,d,0,0);},
+  set(type){this.type=type;this.ps=[];if(!type)return;const n=reduced?8:28;for(let i=0;i<n;i++)this.ps.push(this.spawn(true));},
+  spawn(init){const w=this.w,h=this.h,u=w/1000;const pal=this.type==='ginkgo'?GINKGO:MAPLE;
+    if(this.type==='hearts'){const H=['#ff5a8a','#ff8fab','#e2486a','#ffb3c8','#ffd0dc'];
+      return{x:w*(.62+Math.random()*.3),y:init?Math.random()*h:h+20*u,s:(9+Math.random()*9)*u,vy:-(50+Math.random()*60)*u,vx:-(4+Math.random()*10)*u,r:(Math.random()-.5)*.5,vr:0,ph:Math.random()*6,c:H[Math.floor(Math.random()*H.length)]};}
+    return{x:Math.random()*w,y:init?Math.random()*h:-20*u,s:(7+Math.random()*8)*u,vy:(28+Math.random()*34)*u,vx:(6+Math.random()*16)*u,r:Math.random()*6,vr:(Math.random()-.5)*2.4,ph:Math.random()*6,c:pal[Math.floor(Math.random()*pal.length)]};},
+  step(dt){const c=this.ctx;if(!c)return;c.clearRect(0,0,this.w,this.h);if(!this.type)return;
+    for(const p of this.ps){
+      if(!reduced){p.ph+=dt*1.6;p.x+=(p.vx+Math.sin(p.ph)*18*(this.w/1000))*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;}
+      if(this.type==='hearts'){if(p.y<-40)Object.assign(p,this.spawn(false));}
+      else if(p.y>this.h+30||p.x>this.w+30){Object.assign(p,this.spawn(false));p.x=Math.random()*this.w*.9-this.w*.1;}
+      c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.beginPath();
+      if(this.type==='hearts'){const s=p.s;c.globalAlpha=Math.max(0,Math.min(1,p.y/(this.h*.5)));c.moveTo(0,s*.35);c.bezierCurveTo(-s*1.1,-s*.35,-s*.55,-s*1.15,0,-s*.5);c.bezierCurveTo(s*.55,-s*1.15,s*1.1,-s*.35,0,s*.35);}
+      else if(this.type==='ginkgo'){c.moveTo(0,0);c.arc(0,0,p.s,-2.4,-.74);c.closePath();}
+      else{for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?p.s*.42:p.s;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}c.closePath();}
+      c.fill();c.restore();
+    }}
+};
+new ResizeObserver(()=>fx.resize()).observe(stage);fx.resize();
+
+/* ---------- sound ---------- */
+const bgm={ac:null,timer:null,step:0,
+  mel:[587.33,0,466.16,440,392,0,440,0,466.16,440,392,311.13,293.66,0,0,0,392,0,440,466.16,587.33,0,466.16,0,440,392,440,0,293.66,0,311.13,0],
+  start(){try{if(!this.ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;this.ac=new AC();this.g=this.ac.createGain();this.g.gain.value=.14;this.g.connect(this.ac.destination);}
+    this.ac.resume();if(!this.timer)this.timer=setInterval(()=>this.beat(),320);}catch(e){}},
+  stop(){clearInterval(this.timer);this.timer=null;},
+  beat(){const f=this.mel[this.step%this.mel.length];if(f)this.pluck(f,1.1,.55);if(this.step%8===0)this.pluck(146.83,1.6,.45);this.step++;},
+  pluck(f,len,vol){const c=this.ac,t0=c.currentTime,o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();
+    o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2.003;
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.006);g.gain.exponentialRampToValueAtTime(.001,t0+len);
+    o.connect(g);o2.connect(g);g.connect(this.g);o.start(t0);o2.start(t0);o.stop(t0+len+.05);o2.stop(t0+len+.05);}
+};
+/* ---------- voice (speech synthesis) ---------- */
+const HAS_TTS='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+const NARR={pitch:1.0,rate:.98,g:'n'};
+let bgmOn=true, voiceOn=HAS_TTS, speaking=false, speakToken=0, speakDeadline=0, lineDone=false, jaVoices=[];
+const MALE=/keita|ichiro|otoya|daichi|naoki|takumi|kenji|hattori|male|男性/i;
+const FEMALE=/nanami|haruka|ayumi|sayaka|kyoko|mizuki|o-ren|aoi|shiori|mayu|female|女性|google/i;
+function loadVoices(){
+  if(!HAS_TTS)return;
+  try{jaVoices=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang)||/日本語|japanese/i.test(v.name));}catch(e){jaVoices=[];}
+  voiceNote();
+}
+function pickVoice(g){
+  if(!jaVoices.length)return null;
+  const m=jaVoices.filter(v=>MALE.test(v.name)), f=jaVoices.filter(v=>FEMALE.test(v.name)&&!MALE.test(v.name));
+  if(g==='m'&&m.length)return m[0];
+  if(g==='f'&&f.length)return f[0];
+  if(g==='n')return (f[1]||m[0]||f[0]||jaVoices[0]);
+  return jaVoices[0];
+}
+function cleanForSpeech(s){
+  return s.replace(/（パシャッ）/g,'パシャッ。').replace(/[（）「」]/g,'').replace(/……/g,'、').replace(/～/g,'ー').replace(/！？/g,'？')
+          .replace(/15,000人/g,'一万五千人').replace(/50km/g,'50キロ').replace(/200m/g,'200メートル');
+}
+function speak(L){
+  if(!HAS_TTS||!L)return;
+  const tok=++speakToken;
+  try{
+    speechSynthesis.cancel();
+    const P=L.who?CAST[L.who]:NARR, txt=cleanForSpeech(L.text);
+    const u=new SpeechSynthesisUtterance(txt);
+    u.lang='ja-JP';const v=pickVoice(P.g);if(v)u.voice=v;
+    u.pitch=P.pitch;u.rate=P.rate||1;u.volume=1;
+    speaking=true;lineDone=false;speakDeadline=performance.now()+txt.length*260+2500;
+    u.onend=()=>{if(tok===speakToken){speaking=false;lineDone=true;duck(false);}};
+    u.onerror=()=>{if(tok===speakToken){speaking=false;duck(false);}};
+    duck(true);
+    speechSynthesis.speak(u);
+  }catch(e){speaking=false;}
+}
+function hush(){
+  speakToken++;speaking=false;duck(false);
+  if(HAS_TTS)try{speechSynthesis.cancel();}catch(e){}
+}
+function duck(on){if(bgm.g&&bgm.ac)try{bgm.g.gain.setTargetAtTime(on?.05:.14,bgm.ac.currentTime,.15);}catch(e){}}
+function voiceNote(){
+  const n=$('voiceNote');
+  if(!HAS_TTS){n.hidden=false;n.textContent='このブラウザは音声読み上げに対応していません。字幕でお楽しみください。';return;}
+  if(voiceOn&&jaVoices.length===0&&speechSynthesis.getVoices().length>0){n.hidden=false;n.innerHTML='<b>日本語の音声が見つかりません。</b>端末の設定で日本語の読み上げ音声を追加すると、セリフが読み上げられます。';return;}
+  n.hidden=true;
+}
+if(HAS_TTS){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices);}catch(e){speechSynthesis.onvoiceschanged=loadVoices;}}
+
+/* ---------- UI ---------- */
+const bar=$('bar'), segs=[];
+SCENES.forEach((s,i)=>{const b=document.createElement('button');b.className='seg';b.type='button';b.style.setProperty('--w',s.dur);b.setAttribute('aria-label',(i+1)+'. '+s.name+' から再生');b.innerHTML='<i></i>';b.onclick=()=>{seek(i);};bar.appendChild(b);segs.push(b);});
+const chl=$('chapters');
+SCENES.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<button type="button"><span class="n">${i+1}</span><span>${s.name}</span><span class="d">${fmt(starts[i])}</span></button>`;li.firstChild.onclick=()=>{seek(i);if(!playing)setPlaying(true);};chl.appendChild(li);});
+const fl=$('facts');
+FACTS.forEach(f=>{const d=document.createElement('div');d.className='fact';d.innerHTML=`<div class="a"></div><div class="h"></div><div class="src"></div>`;d.children[0].append(f[0]);d.children[1].append(f[1]);d.children[2].append('出典：吉本新聞ミニコミ '+f[2]);fl.appendChild(d);});
+$('total').textContent=fmt(TOTAL);
+// some mobile browsers only allow speech that starts from a tap, so prime it on the first press
+let ttsPrimed=false;
+function primeTTS(){if(ttsPrimed||!HAS_TTS||!voiceOn)return;ttsPrimed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='ja-JP';speechSynthesis.speak(u);}catch(e){}}
+$('cover').onclick=()=>{primeTTS();ended=false;setPlaying(true);};
+$('play').onclick=()=>{primeTTS();toggle();};
+$('prev').onclick=()=>seek(Math.max(0,(T-starts[cur]>2)?cur:cur-1));
+$('next').onclick=()=>seek(Math.min(SCENES.length-1,cur+1));
+$('bgmBtn').onclick=e=>{bgmOn=!bgmOn;e.currentTarget.setAttribute('aria-pressed',bgmOn);if(bgmOn&&playing)bgm.start();else bgm.stop();};
+const vb=$('voiceBtn');
+if(!HAS_TTS){vb.hidden=true;}
+vb.setAttribute('aria-pressed',voiceOn);
+vb.onclick=()=>{voiceOn=!voiceOn;vb.setAttribute('aria-pressed',voiceOn);voiceNote();
+  if(!voiceOn)hush();else if(playing&&curLine>=0)speak(SCENES[cur].lines[curLine]);};
+voiceNote();
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/^(BUTTON|INPUT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();toggle();}});
+
+stage.classList.add('paused');
+build(0);
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

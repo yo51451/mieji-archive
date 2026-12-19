@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>聞き取りカードメーカー｜美江寺宿デジタルアーカイブ</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--paper:#f6f1e7;--paper2:#efe7d6;--card:#fffdf8;--ink:#2b2622;--ink2:#5d554c;--line:#ddd2bf;--shu:#b8452f;--ai:#2f5d7c;--matcha:#5f7a3a;--kin:#a57c2c;--murasaki:#6b4a7a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;line-height:1.7;-webkit-text-size-adjust:100%}
+header{background:var(--ink);color:#fff;padding:12px 16px 12px}
+header b{font-family:"BIZ UDPMincho","Yu Mincho","Hiragino Mincho ProN",serif;font-size:20px;letter-spacing:.05em}
+header small{display:block;font-size:12px;opacity:.8}
+main{max-width:720px;margin:0 auto;padding:14px 14px 120px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px;margin:0 0 14px}
+.sec h2{font-family:"BIZ UDPMincho","Yu Mincho",serif;font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec h2 .no{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--shu);color:#fff;font-size:15px;font-family:"BIZ UDPGothic",sans-serif;flex:none}
+.sec .lead{font-size:13.5px;color:var(--ink2);margin:0 0 10px}
+label.f{display:block;font-size:13.5px;font-weight:700;margin:10px 0 4px}
+input[type=text],input[type=date],input[type=number],textarea,select{width:100%;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.type{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;text-align:center;cursor:pointer;font:inherit}
+.type .e{font-size:26px;display:block;line-height:1.3}
+.type b{font-size:15px}
+.type small{display:block;font-size:11px;color:var(--ink2);line-height:1.4}
+.type.on{border-color:var(--shu);background:#fbeee9}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;font:inherit;font-size:15px;padding:9px 14px;border-radius:999px;cursor:pointer;color:var(--ink)}
+.btn.main{background:var(--shu);border-color:var(--shu);color:#fff;font-weight:700}
+.btn.ai{background:var(--ai);border-color:var(--ai);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--paper2)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph button{position:absolute;top:4px;right:4px;border:0;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer}
+.q{border-top:1px dashed var(--line);padding:10px 0 4px}
+.q:first-of-type{border-top:0}
+.q .qt{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.q .qt b{font-size:15.5px}
+.q .hint{font-size:12.5px;color:var(--ink2);margin:0 0 6px}
+.mic{border:1px solid var(--line);background:#fff;border-radius:999px;font-size:13px;padding:4px 10px;cursor:pointer;flex:none;font-family:inherit}
+.mic:disabled{opacity:.4;cursor:not-allowed}
+.mic.rec{background:var(--shu);color:#fff;border-color:var(--shu)}
+.tips{background:#f3efe2;border-radius:10px;padding:8px 12px;font-size:13px;color:var(--ink2);margin:6px 0 4px}
+.tips b{color:var(--ink)}
+.recbox{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+.dotrec{width:12px;height:12px;border-radius:50%;background:var(--shu);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+audio{width:100%;margin-top:8px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;margin:8px 0;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:3px;flex:none}
+.pub{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pub label{border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center;cursor:pointer;font-size:13px;background:#fff}
+.pub label b{display:block;font-size:15px}
+.pub input{display:none}
+.pub label.on{border-color:var(--ai);background:#e9f0f5}
+#minimap{height:240px;border-radius:10px;border:1px solid var(--line);margin-top:8px;display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;font:inherit;font-size:13.5px;padding:5px 11px;border-radius:999px;cursor:pointer}
+.chip.on{background:var(--matcha);border-color:var(--matcha);color:#fff}
+.sugg{border:1px solid var(--line);border-radius:10px;background:#fff;max-height:180px;overflow:auto;display:none;margin-top:4px}
+.sugg div{padding:7px 11px;font-size:14px;cursor:pointer;border-bottom:1px solid var(--paper2)}
+.sugg div:hover{background:var(--paper2)}
+pre#preview{white-space:pre-wrap;word-break:break-all;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;line-height:1.6;max-height:420px;overflow:auto}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:rgba(246,241,231,.97);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:500}
+.bottom .in{max-width:720px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.bottom .st{flex:1;font-size:12.5px;color:var(--ink2);line-height:1.4}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;display:none;z-index:600}
+.warn{color:var(--shu);font-size:13px;margin:6px 0 0}
+.made{font-size:13.5px}
+.made li{margin:2px 0}
+@media (max-width:480px){.types{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><b>聞き取りカードメーカー</b><small>美江寺宿デジタルアーカイブ｜資料1つ・話1つを、カード1枚に</small></header>
+<main>
+
+<div class="sec">
+  <h2><span class="no">0</span>この道具のつかいかた</h2>
+  <p class="lead" style="margin-bottom:4px">年長者が資料を見せて話す。若い人が聞いて、このページに書く。最後に「カードを書き出す」を押すと、Obsidian にそのまま入れられるファイル（ZIP）ができます。</p>
+  <div class="tips"><b>聞き手のコツ</b>：答えを聞いたら「それはいつ頃ですか？」「だれが？」と1つだけ続けて聞く。分からないところは空けたままでよい。完成度はあとで上げられます。</div>
+</div>
+
+<div class="sec">
+  <h2><span class="no">1</span>なにのカード？</h2>
+  <div class="types" id="types">
+    <button class="type" data-t="資料"><span class="e">📜</span><b>資料</b><small>写真・古文書・道具</small></button>
+    <button class="type" data-t="場所"><span class="e">📍</span><b>場所</b><small>建物・道・碑・川</small></button>
+    <button class="type" data-t="人物"><span class="e">👤</span><b>人物・家</b><small>人・屋号・家</small></button>
+    <button class="type" data-t="出来事"><span class="e">🗓️</span><b>出来事</b><small>祭り・火事・水害</small></button>
+  </div>
+  <label class="f" for="title">カードの名前</label>
+  <input type="text" id="title" placeholder="例：本陣跡の古写真／○○家の屋号／昭和の水害">
+</div>
+
+<div class="sec">
+  <h2><span class="no">2</span>写真をとる</h2>
+  <p class="lead">資料は広げて真上から。文字のある所は近づいてもう1枚。</p>
+  <div class="row">
+    <label class="btn ai">📷 撮る・選ぶ<input type="file" id="photoIn" accept="image/*" multiple capture="environment" hidden></label>
+    <label class="btn">🖼️ 保存済みの写真から<input type="file" id="photoIn2" accept="image/*" multiple hidden></label>
+  </div>
+  <div class="photos" id="photos"></div>
+</div>
+
+<div class="sec">
+  <h2><span class="no">3</span>話を聞く</h2>
+  <p class="lead">録音は、話す人の了解をもらってから。</p>
+  <label class="check"><input type="checkbox" id="recOk"> 録音してよいと、話す人から了解をもらった</label>
+  <p class="hint" style="font-size:12.5px;color:var(--ink2);margin:0 0 4px">「🎤話して入力」も、この了解をもらってから使えます。🎤の音声は文字にするためにブラウザの会社（Googleなど）のサーバーへ送られます。</p>
+  <div class="recbox">
+    <button class="btn main" id="recBtn" disabled>● 録音スタート</button>
+    <span id="recState" style="font-size:14px;color:var(--ink2)"></span>
+  </div>
+  <div id="audios"></div>
+  <div id="questions" style="margin-top:12px"></div>
+  <p class="warn" id="noSpeech" style="display:none">この端末では「🎤話して入力」が使えません（Chrome系のブラウザで使えます）。</p>
+</div>
+
+<div class="sec">
+  <h2><span class="no">4</span>どこの話？</h2>
+  <p class="lead">地図にのせるために、位置を1つ決めます。分からなければ空けてよい。</p>
+  <div class="row">
+    <button class="btn" id="gpsBtn">📡 いまいる場所</button>
+    <select id="spotSel" style="flex:1;min-width:180px"><option value="">登録済みの場所から選ぶ…</option></select>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <input type="number" step="0.000001" id="lat" placeholder="緯度 35.41…" style="flex:1">
+    <input type="number" step="0.000001" id="lng" placeholder="経度 136.65…" style="flex:1">
+  </div>
+  <div class="row" style="margin-top:6px">
+    <select id="accuracy" style="flex:1"><option value="おおよそ">位置の確かさ：おおよそ</option><option value="正確">位置の確かさ：正確（現地で確認した）</option></select>
+    <button class="btn" id="mapBtn">🗺️ 地図でえらぶ</button>
+  </div>
+  <div id="minimap"></div>
+  <label class="f" for="place">地名・場所の呼び名（昔の呼び名も）</label>
+  <input type="text" id="place" placeholder="例：美江寺宿 本陣の向かい／呂久">
+</div>
+
+<div class="sec">
+  <h2><span class="no">5</span>だれの話？ 公開してよい？</h2>
+  <label class="f" for="teller">話してくれた人（語り手）</label>
+  <input type="text" id="teller" placeholder="例：美江寺の○○さん（名前を出さない場合は「地域の方」）">
+  <label class="f" for="owner">資料の持ち主・出典</label>
+  <input type="text" id="owner" placeholder="例：○○さん所蔵／吉本新聞 第22号">
+  <div class="row">
+    <div style="flex:1;min-width:160px"><label class="f" for="listener">聞いた人（聞き手）</label><input type="text" id="listener" placeholder="例：中学2年 ○○"></div>
+    <div style="flex:1;min-width:160px"><label class="f" for="date">記録した日</label><input type="date" id="date"></div>
+  </div>
+  <label class="f">公開してよい範囲（語り手に確認）</label>
+  <div class="pub" id="pub">
+    <label data-v="yes"><input type="radio" name="pub" value="yes"><b>公開してよい</b>Web・展示にのせる</label>
+    <label data-v="限定"><input type="radio" name="pub" value="限定"><b>地域の中だけ</b>公民館・学校まで</label>
+    <label data-v="no"><input type="radio" name="pub" value="no"><b>のせない</b>記録として残すだけ</label>
+  </div>
+  <label class="check"><input type="checkbox" id="nameOk"> 語り手の名前をのせてよい</label>
+</div>
+
+<div class="sec">
+  <h2><span class="no">6</span>つながるカード</h2>
+  <p class="lead">テーマと、関係するカードを選ぶとリンクになります。</p>
+  <div class="chips" id="themes"></div>
+  <label class="f" for="linkQ">関係するカードをさがす</label>
+  <input type="text" id="linkQ" placeholder="例：和宮、呂久、本陣、まくわうり" autocomplete="off">
+  <div class="sugg" id="sugg"></div>
+  <div class="chips" id="links" style="margin-top:8px"></div>
+  <label class="f" for="memo">メモ（気づいたこと・あとで調べたいこと）</label>
+  <textarea id="memo" placeholder="例：写真の右の建物は今の○○？ 吉本新聞の号と見比べたい"></textarea>
+</div>
+
+<div class="sec">
+  <h2><span class="no">7</span>できあがり</h2>
+  <p class="lead">このままの文がカード（md）になります。</p>
+  <pre id="preview"></pre>
+  <div class="row" style="margin-top:10px">
+    <button class="btn" id="copyBtn">📋 文をコピー</button>
+    <button class="btn" id="newBtn">🆕 新しいカード</button>
+  </div>
+  <div id="madeBox" style="display:none;margin-top:12px"><b style="font-size:14px">この端末で書き出したカード</b><ul class="made" id="made"></ul></div>
+</div>
+</main>
+
+<div class="bottom"><div class="in">
+  <div class="st" id="status">写真 0枚・録音 0本・回答 0問</div>
+  <button class="btn main" id="exportBtn">⬇ カードを書き出す</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const ARCH = {"titles": ["中山道と美江寺宿の旅", "中山道美江寺宿・松並木", "五六橋・東の見付の道標", "付属写真・図版一覧", "切支丹札（美江寺宿の高札）", "十七条城跡", "十九条城跡", "古代の伝承と歴史", "吉本新聞 第003号 皇女和宮の降嫁", "吉本新聞 第006号 まくわうり", "吉本新聞 第007号 まくわうりの歴史", "吉本新聞 第009号 富有柿発祥の地・居倉", "吉本新聞 第010号 樽見鉄道の歴史", "吉本新聞 第011号 樽見線沿線めぐり", "吉本新聞 第014号 お蚕祭りと猩猩", "吉本新聞 第016号 中山道 河渡から呂久の渡しまで", "吉本新聞 第021号 中山道は姫街道", "吉本新聞 第022号 和宮降嫁大行列と呂久の渡し", "吉本新聞 第025号 地域のおもしろ再発見マップ", "吉本新聞 第028号 中山道を通った人々", "吉本新聞 第030号 昆虫博士 名和靖", "吉本新聞 第031号 名和靖と名和昆虫博物館", "吉本新聞 第036号 条里制のなごり地名", "吉本新聞 第037号 美江寺観音と岐阜市美江寺町", "吉本新聞 第040号 地域の鉄道路線クイズ", "吉本新聞 第041号 旧揖斐川橋梁・まんぽ・穂積駅", "吉本新聞 第042号 犀川の歴史と川名の由来", "吉本新聞 第043号 犀の字と犀川の由来", "吉本新聞 第048号 村・町の合併と荘園", "吉本新聞 第049号 地名の由来と伝説", "吉本新聞 第050号 寺子屋から小学校へ", "吉本新聞 第051号 中小学校の歴史", "吉本新聞 第052号 南小学校と濃尾大震災", "吉本新聞 第053号 西小学校と賀学学校", "吉本新聞 第055号 信長の道と呂久の渡し", "吉本新聞 第059号 春日局と稲葉正成・十七条城", "吉本新聞 第060号 稲葉正成・春日局の美濃ゆかりの地", "吉本新聞 第063号 伊能忠敬測量隊 中山道をゆく1", "吉本新聞 第064号 伊能忠敬測量隊 中山道をゆく2", "吉本新聞 第065号 伊能忠敬測量隊 美濃路編", "吉本新聞 第069号 倭姫命の巡幸と居倉", "吉本新聞 第070号 伊久良河宮跡と居倉天神神社", "吉本新聞 第071号 壬申の乱と美濃", "吉本新聞 第077号 弥次喜多と膝栗毛", "吉本新聞 第078号 赤坂宿の弥次喜多騒動", "吉本新聞 第079号 美江寺宿の駕籠かき騒動", "吉本新聞 第080号 河渡宿・加納宿の弥次喜多騒動", "吉本新聞 第086号 十四条・軽海の合戦", "吉本新聞 第138号 美江神社の狛犬", "吉本新聞 第139号 鷺田の地名由来", "吉本新聞 第140号 鷺田と古代の鳥信仰", "吉本新聞 第141号 呂久の渡しの変遷", "吉本新聞 第142号 明治天皇巡幸と呂久の舟橋", "吉本新聞 第143号 呂久のもぐり橋", "吉本新聞 第144号 日本の城の変遷", "吉本新聞 第145号 美濃国の戦乱と十九条城", "吉本新聞 第146号 織田信長の美濃攻めと十九条城・軽海城", "吉本新聞 第147号 十七条城", "吉本新聞 第148号 美江寺城と美江寺観音", "吉本新聞 第149号 安藤守就と北方城", "吉本新聞 第174号 信長の美濃侵攻（前半）", "吉本新聞 第199号 水との戦いと輪中（瑞穂市と川）", "吉本新聞 第200号 この地域の輪中", "吉本新聞 第207号 江戸時代の紀行文にみる美江寺", "名産・真桑瓜", "呂久の渡し", "呂久の渡し跡（新揖斐川）・もぐり橋跡", "呂久の渡し跡（旧揖斐川・船年寄馬淵家側）", "地名の由来と条里制", "地域の名産", "墨俣追分道標（大島堤）", "学校の歴史", "寺社・信仰・祭り", "小簾紅園", "小簾紅園と美江寺", "居倉天神神社（伊久良河宮跡）", "文化財・史跡に関する記録（美江神社ほか）", "木曽街道六拾九次旅景色 美江寺", "本田銀行跡", "樽見鉄道", "橋の維持と五六橋", "毒薬札（美江寺宿の高札）", "火付札（美江寺宿の高札）", "犀川・輪中と治水", "瑞光寺・略縁起", "生きていた美濃中山道（1）小簾紅園と美江寺宿", "皇女和宮と姫街道", "美江寺城跡", "美江寺宿の高札（正徳元年）", "美江寺宿よりの駄賃札（美江寺宿の高札）", "美江寺宿本陣跡", "美江寺宿東の見付の道標", "美江寺観音（岐阜市）", "美江寺駅（樽見鉄道）", "美江神社", "美濃の戦国と城", "親子兄弟札（美江寺宿の高札）", "郷土ゆかりの人物", "鉄道の歴史", "駄賃札（美江寺宿の高札）", "高屋条里公園", "鷺田橋"], "themes": ["中山道と美江寺宿の旅", "古代の伝承と歴史", "呂久の渡し", "地名の由来と条里制", "地域の名産", "学校の歴史", "寺社・信仰・祭り", "犀川・輪中と治水", "皇女和宮と姫街道", "美濃の戦国と城", "郷土ゆかりの人物", "鉄道の歴史"], "spots": [{"id": "五六橋・東の見付の道標", "lat": 35.411963, "lng": 136.660518, "accuracy": "おおよそ"}, {"id": "十七条城跡", "lat": 35.4018, "lng": 136.659222, "accuracy": "正確"}, {"id": "十九条城跡", "lat": 35.393556, "lng": 136.660306, "accuracy": "正確"}, {"id": "呂久の渡し跡（新揖斐川）・もぐり橋跡", "lat": 35.3931, "lng": 136.6425, "accuracy": "おおよそ"}, {"id": "呂久の渡し跡（旧揖斐川・船年寄馬淵家側）", "lat": 35.39, "lng": 136.6397, "accuracy": "おおよそ"}, {"id": "墨俣追分道標（大島堤）", "lat": 35.384889, "lng": 136.635028, "accuracy": "正確"}, {"id": "小簾紅園", "lat": 35.390007, "lng": 136.638581, "accuracy": "正確"}, {"id": "居倉天神神社（伊久良河宮跡）", "lat": 35.422444, "lng": 136.643722, "accuracy": "正確"}, {"id": "美江寺城跡", "lat": 35.411159, "lng": 136.658088, "accuracy": "正確"}, {"id": "美江寺宿本陣跡", "lat": 35.4119, "lng": 136.6585, "accuracy": "おおよそ"}, {"id": "美江寺観音（岐阜市）", "lat": 35.426389, "lng": 136.758417, "accuracy": "正確"}, {"id": "美江寺駅（樽見鉄道）", "lat": 35.413325, "lng": 136.661353, "accuracy": "正確"}, {"id": "美江神社", "lat": 35.411894, "lng": 136.656453, "accuracy": "正確"}, {"id": "高屋条里公園", "lat": 35.416896, "lng": 136.688091, "accuracy": "正確"}, {"id": "鷺田橋", "lat": 35.394028, "lng": 136.6425, "accuracy": "正確"}]};   // {titles:[...], themes:[...], spots:[{id,lat,lng,accuracy}]}
+
+const QUESTIONS = {
+  "資料": [
+    ["これは何ですか？", "写真・手紙・帳面・道具など。名前があれば"],
+    ["いつ頃のものですか？", "年号がなければ「おじいさんの若いころ」などでよい"],
+    ["だれが作った・撮った・書いたものですか？", ""],
+    ["写っている（書かれている）のは、どこ・だれですか？", "建物・人の名前・屋号"],
+    ["どこにありましたか？ 今はだれが持っていますか？", ""],
+    ["この資料にまつわる思い出や話はありますか？", "いちばん大事なところ。ゆっくり聞く"],
+  ],
+  "場所": [
+    ["ここは何と呼ばれていましたか？", "昔の呼び名・通り名も"],
+    ["昔はどんな様子でしたか？", "建物・店・田んぼ・川・道"],
+    ["ここで何がありましたか？", "行事・商い・遊び・事故など"],
+    ["いつ頃まで、その様子でしたか？", ""],
+    ["ここでの思い出はありますか？", ""],
+    ["今と比べて、いちばん変わったところは？", ""],
+  ],
+  "人物": [
+    ["名前・屋号は何ですか？", "名前を出さない場合は「○○の家」でよい"],
+    ["いつ頃の人・家ですか？", ""],
+    ["何をしていた人・家ですか？", "仕事・役目・商い"],
+    ["どこに住んでいましたか？", "今の場所でいうとどこか"],
+    ["その人・家にまつわる話はありますか？", ""],
+    ["関係する場所や資料はありますか？", ""],
+  ],
+  "出来事": [
+    ["何が起きましたか？", ""],
+    ["いつのことですか？", "年・季節・自分が何歳のころ"],
+    ["どこで起きましたか？", ""],
+    ["だれが関わりましたか？", ""],
+    ["そのとき、まちの人はどうしましたか？", ""],
+    ["そのあと、何が変わりましたか？", ""],
+  ],
+};
+const EXTRA = ["ほかに、聞いておきたいこと", "自由に。聞き手が思いついた質問と答え"];
+
+const $ = id => document.getElementById(id);
+const state = { type:"", photos:[], audios:[], links:[], themes:[], answers:{} };
+const pad = n => String(n).padStart(2,"0");
+const stamp = d => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+const safe = s => (s||"").replace(/[\\/:*?"<>|#^\[\]\s]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40);
+function toast(t){ const el=$("toast"); el.textContent=t; el.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display="none",2200); }
+
+/* ---------- 1. 種類 ---------- */
+$("types").onclick = e => { const b=e.target.closest(".type"); if(!b) return; setType(b.dataset.t); save(); };
+function setType(t){
+  state.type=t;
+  document.querySelectorAll(".type").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
+  renderQuestions(); refresh();
+}
+
+/* ---------- 3. 質問 ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function renderQuestions(){
+  const qs = (QUESTIONS[state.type] || QUESTIONS["資料"]).concat([EXTRA]);
+  $("questions").innerHTML = (state.type ? "" : '<p class="lead">1 で種類を選ぶと、質問が出ます。</p>') + (state.type ? qs.map(([q,h],i)=>`
+    <div class="q"><div class="qt"><b>Q${i+1}. ${q}</b>${SR?`<button class="mic" data-i="${i}" ${$("recOk").checked?"":"disabled title='録音の了解をもらってから使えます'"}>🎤 話して入力</button>`:""}</div>
+    ${h?`<p class="hint">${h}</p>`:""}<textarea data-q="${q}" placeholder="聞いたことを書く">${(state.answers[q]||"").replace(/</g,"&lt;")}</textarea></div>`).join("") : "");
+  $("noSpeech").style.display = SR ? "none" : "block";
+}
+$("questions").addEventListener("input", e => { if(e.target.dataset.q!==undefined){ state.answers[e.target.dataset.q]=e.target.value; refresh(); save(); } });
+let rec=null, recBtn=null;
+$("questions").addEventListener("click", e => {
+  const b = e.target.closest(".mic"); if(!b || !SR) return;
+  if (rec){ rec.stop(); return; }
+  const ta = b.closest(".q").querySelector("textarea");
+  rec = new SR(); rec.lang="ja-JP"; rec.interimResults=true; rec.continuous=true;
+  const base = ta.value ? ta.value + "\n" : "";
+  rec.onresult = ev => { let t=""; for (let i=0;i<ev.results.length;i++) t += ev.results[i][0].transcript; ta.value = base + t; state.answers[ta.dataset.q]=ta.value; refresh(); };
+  rec.onend = () => { b.classList.remove("rec"); b.textContent="🎤 話して入力"; rec=null; save(); };
+  rec.onerror = ev => toast("音声入力が止まりました（"+ev.error+"）");
+  rec.start(); b.classList.add("rec"); b.textContent="■ 止める";
+});
+
+/* ---------- 録音 ---------- */
+let mr=null, chunks=[], recStart=0, recTimer=null;
+$("recOk").onchange = () => { $("recBtn").disabled = !$("recOk").checked && !mr; document.querySelectorAll(".mic").forEach(b=>b.disabled=!$("recOk").checked); };
+$("recBtn").onclick = async () => {
+  if (mr){ mr.stop(); return; }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    const mime = ["audio/webm;codecs=opus","audio/mp4","audio/webm"].find(m=>window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+    mr = new MediaRecorder(stream, mime?{mimeType:mime}:{}); chunks=[];
+    mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+    mr.onstop = () => {
+      stream.getTracks().forEach(t=>t.stop());
+      const type = mr.mimeType || "audio/webm";
+      const blob = new Blob(chunks,{type});
+      const ext = type.includes("mp4") ? "m4a" : "webm";
+      const sec = Math.round((Date.now()-recStart)/1000);
+      state.audios.push({blob, ext, sec, at:new Date()});
+      mr=null; clearInterval(recTimer);
+      $("recBtn").textContent="● 録音スタート"; $("recBtn").disabled=!$("recOk").checked; $("recState").textContent="";
+      renderAudios(); refresh();
+    };
+    mr.start(1000); recStart=Date.now();
+    $("recBtn").textContent="■ 録音をとめる";
+    recTimer=setInterval(()=>{ const s=Math.round((Date.now()-recStart)/1000); $("recState").innerHTML=`<span class="dotrec" style="display:inline-block;vertical-align:-1px"></span> 録音中 ${Math.floor(s/60)}:${pad(s%60)}`; },500);
+  }catch(err){ toast("マイクが使えません："+err.message); }
+};
+function renderAudios(){
+  $("audios").innerHTML = state.audios.map((a,i)=>`<div style="margin-top:8px;font-size:13px">録音${i+1}（${Math.floor(a.sec/60)}分${a.sec%60}秒）<audio controls src="${URL.createObjectURL(a.blob)}"></audio></div>`).join("");
+}
+
+/* ---------- 2. 写真 ---------- */
+async function addPhotos(files){
+  for (const f of files){
+    const img = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=URL.createObjectURL(f); });
+    const LONG=1600, k=Math.min(1, LONG/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement("canvas"); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    const blob = await new Promise(r=>c.toBlob(r,"image/jpeg",0.85));
+    state.photos.push({blob, url:URL.createObjectURL(blob), at:new Date(f.lastModified||Date.now())});
+  }
+  renderPhotos(); refresh();
+}
+$("photoIn").onchange = e => { addPhotos([...e.target.files]); e.target.value=""; };
+$("photoIn2").onchange = e => { addPhotos([...e.target.files]); e.target.value=""; };
+function renderPhotos(){
+  $("photos").innerHTML = state.photos.map((p,i)=>`<div class="ph"><img src="${p.url}"><button data-i="${i}" title="けす">✕</button></div>`).join("");
+}
+$("photos").onclick = e => { const b=e.target.closest("button"); if(!b) return; state.photos.splice(+b.dataset.i,1); renderPhotos(); refresh(); };
+
+/* ---------- 4. 位置 ---------- */
+(ARCH.spots||[]).forEach(s=>$("spotSel").insertAdjacentHTML("beforeend",`<option value="${s.id}">${s.id}</option>`));
+$("spotSel").onchange = () => {
+  const s = ARCH.spots.find(x=>x.id===$("spotSel").value); if(!s) return;
+  $("lat").value=s.lat; $("lng").value=s.lng; $("accuracy").value=s.accuracy==="正確"?"正確":"おおよそ";
+  if (!$("place").value) $("place").value = s.id;
+  if (!state.links.includes(s.id)) { state.links.push(s.id); renderLinks(); }
+  setPin(); refresh(); save();
+};
+$("gpsBtn").onclick = () => {
+  if (!navigator.geolocation){ toast("位置情報が使えません"); return; }
+  toast("位置を取得中…");
+  navigator.geolocation.getCurrentPosition(p=>{
+    $("lat").value=p.coords.latitude.toFixed(6); $("lng").value=p.coords.longitude.toFixed(6);
+    $("accuracy").value = p.coords.accuracy<=30 ? "正確" : "おおよそ";
+    toast(`取得しました（誤差 約${Math.round(p.coords.accuracy)}m）`); setPin(); refresh(); save();
+  }, err=>toast("取得できませんでした："+err.message), {enableHighAccuracy:true,timeout:15000});
+};
+let mm=null, pin=null;
+$("mapBtn").onclick = () => {
+  const box=$("minimap");
+  if (typeof L==="undefined"){ toast("地図はインターネット接続が必要です"); return; }
+  box.style.display = box.style.display==="block" ? "none" : "block";
+  if (box.style.display!=="block") return;
+  if (!mm){
+    mm = L.map("minimap").setView([35.4065,136.652],14);
+    L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png",{maxZoom:18,attribution:"地理院タイル"}).addTo(mm);
+    (ARCH.spots||[]).forEach(s=>L.circleMarker([s.lat,s.lng],{radius:5,color:"#2f5d7c",weight:1,fillOpacity:.6}).bindTooltip(s.id).addTo(mm));
+    mm.on("click",e=>{ $("lat").value=e.latlng.lat.toFixed(6); $("lng").value=e.latlng.lng.toFixed(6); setPin(); refresh(); save(); });
+  }
+  setTimeout(()=>{ mm.invalidateSize(); setPin(true); },60);
+};
+function setPin(center){
+  if (!mm) return; const la=parseFloat($("lat").value), ln=parseFloat($("lng").value);
+  if (isNaN(la)||isNaN(ln)) return;
+  if (!pin) pin=L.marker([la,ln]).addTo(mm); else pin.setLatLng([la,ln]);
+  if (center) mm.setView([la,ln],16);
+}
+
+/* ---------- 5. 公開 ---------- */
+$("pub").onclick = e => { const l=e.target.closest("label"); if(!l) return; l.querySelector("input").checked=true; document.querySelectorAll("#pub label").forEach(x=>x.classList.toggle("on",x===l)); refresh(); save(); };
+const pubVal = () => (document.querySelector("#pub input:checked")||{}).value || "";
+
+/* ---------- 6. つながり ---------- */
+$("themes").innerHTML = (ARCH.themes||[]).map(t=>`<button class="chip" data-t="${t}">#${t}</button>`).join("");
+$("themes").onclick = e => { const b=e.target.closest(".chip"); if(!b) return; const t=b.dataset.t; const i=state.themes.indexOf(t); i<0?state.themes.push(t):state.themes.splice(i,1); b.classList.toggle("on"); refresh(); save(); };
+$("linkQ").oninput = () => {
+  const q=$("linkQ").value.trim(); const box=$("sugg");
+  if (!q){ box.style.display="none"; return; }
+  const hits = ARCH.titles.filter(t=>t.includes(q) && !state.links.includes(t)).slice(0,30);
+  box.innerHTML = hits.map(t=>`<div data-t="${t}">${t}</div>`).join("") || '<div style="color:#888">見つかりません</div>';
+  box.style.display="block";
+};
+$("sugg").onclick = e => { const d=e.target.closest("[data-t]"); if(!d) return; state.links.push(d.dataset.t); $("linkQ").value=""; $("sugg").style.display="none"; renderLinks(); refresh(); save(); };
+function renderLinks(){ $("links").innerHTML = state.links.map((t,i)=>`<button class="chip on" data-i="${i}">${t} ✕</button>`).join(""); }
+$("links").onclick = e => { const b=e.target.closest(".chip"); if(!b) return; state.links.splice(+b.dataset.i,1); renderLinks(); refresh(); save(); };
+
+/* ---------- md の組み立て ---------- */
+function fileBase(){ return `${stamp(state.created||new Date())}_${safe($("title").value)||"カード"}`; }
+function buildMd(){
+  const title = $("title").value.trim() || "（名前のないカード）";
+  const base = fileBase();
+  const la=$("lat").value, ln=$("lng").value;
+  const fm = ["---", `種類: ${state.type||"未選択"}`, `tags: [聞き取り${state.type?", "+state.type:""}${state.themes.length?", "+state.themes.join(", "):""}]`];
+  if (la && ln){ fm.push(`location: [${la}, ${ln}]`, `lat: ${la}`, `lng: ${ln}`, `accuracy: ${$("accuracy").value}`); }
+  if ($("place").value.trim()) fm.push(`地名: [${$("place").value.trim()}]`);
+  fm.push(`語り手: ${$("teller").value.trim()}`, `語り手の名前の公開: ${$("nameOk").checked?"yes":"no"}`, `聞き手: ${$("listener").value.trim()}`,
+          `出典: ${$("owner").value.trim()}`, `記録日: ${$("date").value}`, `public: ${pubVal()||"未確認"}`,
+          `録音の了解: ${$("recOk").checked?"yes":"no"}`, "---");
+  const out = [fm.join("\n"), "", `# ${title}`, ""];
+  state.photos.forEach((p,i)=>out.push(`![[${base}_写真${i+1}.jpg]]`));
+  if (state.photos.length) out.push("");
+  const qs = (QUESTIONS[state.type]||[]).concat([EXTRA]);
+  const answered = qs.filter(([q])=>(state.answers[q]||"").trim());
+  if (answered.length){
+    out.push("## 聞き取り");
+    answered.forEach(([q])=>{ out.push(`### ${q}`, state.answers[q].trim(), ""); });
+  }
+  if (state.audios.length){
+    out.push("## 録音");
+    state.audios.forEach((a,i)=>out.push(`- ![[${base}_録音${i+1}.${a.ext}]]（${Math.floor(a.sec/60)}分${a.sec%60}秒）`));
+    out.push("");
+  }
+  if ($("memo").value.trim()) out.push("## メモ", $("memo").value.trim(), "");
+  if (state.links.length){ out.push("## 関連ノート"); state.links.forEach(t=>out.push(`- [[${t}]]`)); out.push(""); }
+  if (state.themes.length){ out.push("## テーマ"); state.themes.forEach(t=>out.push(`- [[${t}]]`)); out.push(""); }
+  return out.join("\n");
+}
+function refresh(){
+  $("preview").textContent = buildMd();
+  const n = Object.values(state.answers).filter(v=>v.trim()).length;
+  $("status").textContent = `写真 ${state.photos.length}枚・録音 ${state.audios.length}本・回答 ${n}問` + (pubVal()?"":"・公開範囲が未確認");
+}
+
+/* ---------- ZIP（無圧縮）---------- */
+const CRC = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(u8){ let c=0xFFFFFFFF; for(let i=0;i<u8.length;i++) c = CRC[(c^u8[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+async function makeZip(files){ // [{name, data:Uint8Array}]
+  const enc=new TextEncoder(), parts=[], central=[]; let off=0;
+  const d=new Date(), dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1)), dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate());
+  for (const f of files){
+    const nm=enc.encode(f.name), crc=crc32(f.data), sz=f.data.length;
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true);
+    h.setUint16(10,dt,true); h.setUint16(12,dd,true); h.setUint32(14,crc,true); h.setUint32(18,sz,true); h.setUint32(22,sz,true);
+    h.setUint16(26,nm.length,true); h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer), nm, f.data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true);
+    c.setUint16(12,dt,true); c.setUint16(14,dd,true); c.setUint32(16,crc,true); c.setUint32(20,sz,true); c.setUint32(24,sz,true);
+    c.setUint16(28,nm.length,true); c.setUint32(42,off,true);
+    central.push(new Uint8Array(c.buffer), nm);
+    off += 30+nm.length+sz;
+  }
+  const csize = central.reduce((s,a)=>s+a.length,0);
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,csize,true); e.setUint32(16,off,true);
+  return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:"application/zip"});
+}
+
+$("exportBtn").onclick = async () => {
+  if (!$("title").value.trim()){ toast("1 にカードの名前を書いてください"); $("title").focus(); return; }
+  if (!pubVal() && !confirm("公開してよい範囲がまだ選ばれていません。「未確認」として書き出しますか？")) return;
+  const base = fileBase(), enc=new TextEncoder();
+  const files = [{name:`${base}.md`, data:enc.encode(buildMd())}];
+  for (let i=0;i<state.photos.length;i++) files.push({name:`data/${base}_写真${i+1}.jpg`, data:new Uint8Array(await state.photos[i].blob.arrayBuffer())});
+  for (let i=0;i<state.audios.length;i++) files.push({name:`data/${base}_録音${i+1}.${state.audios[i].ext}`, data:new Uint8Array(await state.audios[i].blob.arrayBuffer())});
+  const blob = await makeZip(files);
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`${base}.zip`; document.body.appendChild(a); a.click(); a.remove();
+  const made = JSON.parse(localStorage.getItem("miedera_made")||"[]"); made.unshift({t:$("title").value.trim(), f:`${base}.zip`, at:new Date().toLocaleString("ja-JP")}); localStorage.setItem("miedera_made", JSON.stringify(made.slice(0,50)));
+  renderMade(); toast("書き出しました。ZIPを保管庫に入れてください");
+};
+$("copyBtn").onclick = async () => { try{ await navigator.clipboard.writeText(buildMd()); toast("コピーしました"); }catch(e){ toast("コピーできませんでした"); } };
+function renderMade(){ const m=JSON.parse(localStorage.getItem("miedera_made")||"[]"); $("madeBox").style.display=m.length?"block":"none"; $("made").innerHTML=m.map(x=>`<li>${x.at}　${x.t}（${x.f}）</li>`).join(""); }
+
+/* ---------- 下書き（文字だけ端末に保存） ---------- */
+const FIELDS=["title","lat","lng","accuracy","place","teller","owner","listener","date","memo"];
+function save(){
+  const d={type:state.type,answers:state.answers,links:state.links,themes:state.themes,pub:pubVal(),nameOk:$("nameOk").checked,recOk:$("recOk").checked,created:(state.created||new Date()).toISOString()};
+  FIELDS.forEach(f=>d[f]=$(f).value);
+  try{ localStorage.setItem("miedera_draft",JSON.stringify(d)); }catch(e){}
+}
+function load(){
+  let d=null; try{ d=JSON.parse(localStorage.getItem("miedera_draft")||"null"); }catch(e){}
+  $("date").value = new Date().toISOString().slice(0,10);
+  state.created = new Date();
+  if (d){
+    FIELDS.forEach(f=>{ if(d[f]!==undefined && d[f]!=="") $(f).value=d[f]; });
+    state.answers=d.answers||{}; state.links=d.links||[]; state.themes=d.themes||[]; state.created=new Date(d.created||Date.now());
+    $("nameOk").checked=!!d.nameOk; $("recOk").checked=!!d.recOk; $("recBtn").disabled=!d.recOk;
+    if (d.pub){ const l=document.querySelector(`#pub label[data-v="${d.pub}"]`); if(l){ l.querySelector("input").checked=true; l.classList.add("on"); } }
+    document.querySelectorAll("#themes .chip").forEach(b=>b.classList.toggle("on",state.themes.includes(b.dataset.t)));
+    if (d.type) setType(d.type);
+  }
+  renderQuestions(); renderLinks(); renderMade(); refresh();
+}
+FIELDS.forEach(f=>$(f).addEventListener("input",()=>{ refresh(); save(); }));
+["nameOk","recOk"].forEach(f=>$(f).addEventListener("change",()=>{ refresh(); save(); }));
+$("newBtn").onclick = () => {
+  if (!confirm("いまのカードを消して、新しいカードを始めます。書き出しは済みましたか？")) return;
+  localStorage.removeItem("miedera_draft"); location.reload();
+};
+window.addEventListener("beforeunload", e => { if (state.photos.length || state.audios.length){ e.preventDefault(); e.returnValue=""; } });
+load();
+</script>
+</body>
+</html>

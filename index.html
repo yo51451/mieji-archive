@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>美江寺宿デジタルアーカイブ（試作）</title>
+<meta name="description" content="中山道・美江寺宿の古い資料を、地域のみんなでカードにして、遊べる形にする取組の試作品です。">
+<!-- 公開用トップページの元。publish_site.py が __DATA__ を埋めて 公開用\index.html にする。ここを直して書き出し直すこと -->
+<style>
+:root{--ai:#1B3C5E;--ai-l:#E8EEF5;--beni:#C83256;--beni-l:#FBE7EC;--kin:#E8A92E;--kin-l:#FFF6E2;--sumi:#222226;--gray:#6B6B72;--lgray:#F0EFEA;--mgray:#C9C9CF}
+*{box-sizing:border-box}
+body{margin:0;font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;color:var(--sumi);line-height:1.75;background:#fff}
+a{color:var(--ai)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header.hero{background:var(--ai);color:#fff;padding:44px 0 36px}
+.hero .kicker{color:var(--kin);font-weight:700;font-size:14px;letter-spacing:.05em}
+.hero h1{margin:6px 0 8px;font-size:clamp(26px,4.6vw,42px);line-height:1.3}
+.hero p{margin:0;max-width:720px;color:var(--ai-l);font-size:16px}
+.hero .jump{display:inline-block;margin-top:18px;background:var(--beni);color:#fff;text-decoration:none;font-weight:700;padding:10px 20px;border-radius:999px}
+section{padding:44px 0 8px}
+h2{font-size:24px;margin:0 0 6px;color:var(--ai);border-left:6px solid var(--beni);padding-left:12px;line-height:1.4}
+.lead{margin:0 0 20px;color:var(--gray)}
+/* アプリ */
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.app{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--mgray);border-radius:14px;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.app:hover,.app:focus{transform:translateY(-3px);box-shadow:0 10px 24px rgba(27,60,94,.18)}
+.app .thumb{aspect-ratio:16/10;background:var(--lgray) center/cover no-repeat;border-bottom:1px solid var(--mgray);position:relative}
+.app .tag{position:absolute;left:10px;top:10px;background:var(--ai);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.app .tag.rec{background:var(--beni)}
+.app .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.app h3{margin:0;font-size:19px;color:var(--ai);line-height:1.4}
+.app p{margin:0;font-size:14.5px;flex:1}
+.app .go{align-self:flex-start;margin-top:6px;background:var(--ai);color:#fff;font-weight:700;font-size:14px;padding:6px 16px;border-radius:999px}
+.app .from{font-size:12.5px;color:var(--gray)}
+/* しくみ */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.step{background:var(--ai-l);border-radius:12px;padding:14px 16px}
+.step b{display:block;color:var(--beni);font-size:13px}
+.step h3{margin:2px 0 4px;font-size:18px;color:var(--ai)}
+.step p{margin:0;font-size:14.5px}
+/* 資料 */
+.archive{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:start}
+.graph{width:100%;border-radius:12px;border:1px solid var(--mgray);display:block}
+.cap{font-size:12.5px;color:var(--gray);margin:6px 0 0}
+.legend{list-style:none;margin:0 0 12px;padding:0}
+.legend li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--lgray)}
+.legend i{width:13px;height:13px;border-radius:50%;flex:none}
+.legend span{flex:1}
+.legend b{font-size:17px}
+.samples{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:22px}
+.sample{border:1px solid var(--mgray);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.sample .img{height:190px;background:#fff top center/cover no-repeat;border-bottom:1px solid var(--mgray)}
+.sample .noimg{height:190px;background:var(--kin-l);display:flex;align-items:center;justify-content:center;padding:18px;writing-mode:vertical-rl;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:17px;line-height:1.9;border-bottom:1px solid var(--mgray);overflow:hidden}
+.sample .body{padding:12px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.sample .cat{font-size:12px;font-weight:700;color:#fff;align-self:flex-start;padding:2px 10px;border-radius:999px}
+.sample h3{margin:0;font-size:17px;line-height:1.45}
+.sample p{margin:0;font-size:14px;flex:1}
+.sample .src{font-size:12px;color:var(--gray)}
+.sample .to{font-size:14px;font-weight:700}
+.note{background:var(--kin-l);border:1px solid var(--kin);border-radius:10px;padding:12px 16px;margin-top:20px;font-size:14.5px}
+/* 活動 */
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border-bottom:1px solid var(--mgray);padding:10px 8px;text-align:left;vertical-align:top}
+th{background:var(--ai);color:#fff;font-weight:700}
+td:first-child{white-space:nowrap;font-weight:700}
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
+.next div{border:1px solid var(--beni);border-radius:10px;padding:10px 14px;background:var(--beni-l);font-size:14.5px}
+footer{margin-top:48px;background:var(--lgray);padding:24px 0;font-size:13px;color:var(--gray)}
+footer p{margin:4px 0}
+@media (max-width:760px){.archive{grid-template-columns:1fr}td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">中山道 美江寺宿デジタルアーカイブ（試作）</div>
+    <h1>美江寺の古い資料を、<br>みんなでカードにして、遊べる形に。</h1>
+    <p>岐阜県瑞穂市・中山道美江寺宿。地域の方が集めてきた資料や手書きの地域新聞を、年長者と若い世代が一緒に1件ずつ記録しています。集めた記録から、まち歩きクイズやゲーム、アニメを試作しました。</p>
+    <a class="jump" href="#apps">試作品で遊んでみる ↓</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="apps">
+    <h2>試作品で遊ぶ</h2>
+    <p class="lead">どれもスマホやパソコンのブラウザだけで動きます。</p>
+    <div class="apps" id="appList"></div>
+  </section>
+
+  <section id="how">
+    <h2>どうやって作っているか</h2>
+    <p class="lead">資料1つを、カード1枚に。カードがつながると、まちの歴史になる。</p>
+    <div class="steps">
+      <div class="step"><b>STEP 1</b><h3>集まる</h3><p>年長者が資料を広げて語り、若い人が聞いて記録する。写真はスマホで撮る。</p></div>
+      <div class="step"><b>STEP 2</b><h3>カードにする</h3><p>1つの資料を1枚のカードに。場所・出典・関係するカードへのリンクを書く。</p></div>
+      <div class="step"><b>STEP 3</b><h3>つなげる</h3><p>カードを読み込んで、一覧・地図・つながり図を自動で作る。</p></div>
+      <div class="step"><b>STEP 4</b><h3>遊び・展示になる</h3><p>同じカードから、まち歩きゲームやアニメ、掲示物をつくる。</p></div>
+    </div>
+  </section>
+
+  <section id="archive">
+    <h2>集まっている資料（抜粋）</h2>
+    <p class="lead" id="archiveLead"></p>
+    <div class="archive">
+      <div>
+        <img class="graph" src="graph.png" alt="カードのつながり図。点がカード、線がリンク">
+        <p class="cap">カードのつながり図。点がカード、線がカードどうしのリンク、点の大きさはつながりの数。</p>
+      </div>
+      <div>
+        <ul class="legend" id="legend"></ul>
+      </div>
+    </div>
+    <div class="samples" id="samples"></div>
+    <div class="note">ここに載せているのは見本の3枚だけです。集めた資料の全文と画像は、まず地域の中で使い、確認が済んでからアーカイブとして公開します。</div>
+  </section>
+
+  <section id="activity">
+    <h2>活動の記録</h2>
+    <p class="lead">2026年10月のキックオフから、地元での説明・体験会まで。</p>
+    <table>
+      <tr><th>日付</th><th>場</th><th>内容</th></tr>
+      <tr><td>2026年10月3日</td><td>アーバンデータチャレンジ キックオフ（岐阜拠点）</td><td>課題出し・アイデアソン・チームづくり。美江寺の自治会長、地元の若者、学生が参加</td></tr>
+      <tr><td>2026年11月14日</td><td>Code for GIFU もくもく会</td><td>資料の写真撮影・保存・カード化</td></tr>
+      <tr><td>2026年12月15日</td><td>美江寺での説明・体験会</td><td>活動の説明と体験。元自治会長、呂久の歴史家、行政の方などが参加</td></tr>
+      <tr><td>2026年12月19日</td><td>作業会</td><td>試作品づくり</td></tr>
+    </table>
+    <div class="next">
+      <div><b>これから①</b><br>資料を分担して写真に撮り、保存する</div>
+      <div><b>これから②</b><br>2027年、地元の中学生が聞き手として加わる</div>
+      <div><b>これから③</b><br>秋の美江寺宿場まつりで、作ったアプリを披露する</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>美江寺宿デジタルアーカイブ（試作）｜Code for GIFU</p>
+    <p>資料：吉本新聞ミニコミ（吉本新聞店 発行）、美江寺宿の復元高札と地域の方による解説メモ、地域の方が集めた資料／地図：地理院タイル（国土地理院）</p>
+    <p>アーバンデータチャレンジ2026 応募作品</p>
+  </div>
+</footer>
+
+<script>
+const DATA = {"apps": [{"href": "timetraveler.html", "thumb": "thumbs/timetraveler.jpg", "tag": "まち歩き", "title": "美江寺タイムトラベラー", "desc": "地図を歩いてクイズに答える。現地ではGPSで遊べる。", "rec": false}, {"href": "hitsuke.html", "thumb": "thumbs/hitsuke.jpg", "tag": "推理ゲーム", "title": "高札の夜（火付け人狼）", "desc": "美江寺宿の高札場が舞台の推理ゲーム。ひとりでも、友だちと最大6人でも遊べる。", "rec": false, "from": "正徳元年（1711）の「火付札」"}, {"href": "tanka.html", "thumb": "thumbs/tanka.jpg", "tag": "パズル", "title": "和宮さまを笑顔に！（短歌パズル）", "desc": "呂久の渡しの紅葉を詠む、短歌づくり。", "rec": false}, {"href": "kazunomiya-1.html", "thumb": "thumbs/kazunomiya-1.jpg", "tag": "アニメ", "title": "和宮さん、転校します（第1話）", "desc": "地域新聞の記事をもとにしたショートアニメ。", "rec": false, "from": "吉本新聞の記事"}, {"href": "kazunomiya-2.html", "thumb": "thumbs/kazunomiya-2.jpg", "tag": "アニメ", "title": "インフルエンサー和宮（第2話）", "desc": "中山道の名産・名所をめぐる第2話。", "rec": false, "from": "吉本新聞の記事"}, {"href": "card-maker.html", "thumb": "thumbs/card-maker.jpg", "tag": "記録する道具", "title": "聞き取りカードメーカー", "desc": "聞き取りの現場で、写真・話・位置をスマホでその場でカードにする。", "rec": true}], "counts": {"total": 102, "links": 667}, "legend": [{"label": "地域新聞「吉本新聞」", "value": "56号", "color": "#C83256"}, {"label": "地域資料（高札・古写真など）", "value": "18件", "color": "#588048"}, {"label": "場所（地図に載る）", "value": "15か所", "color": "#1B3C5E"}, {"label": "テーマ", "value": "12", "color": "#E8A92E"}, {"label": "手書きメモ", "value": "1", "color": "#787880"}], "samples": [{"title": "吉本新聞 第003号 皇女和宮の降嫁", "cat": "吉本新聞", "color": "#C83256", "app": {"href": "tanka.html", "title": "和宮さまを笑顔に！（短歌パズル）"}, "text": "旧巣南町にゆかりの深い皇女和宮を取り上げた号。家系図とともに公武合体のための降嫁、中山道の大行列（1861年）を紹介し、呂久川の渡しで詠まれた歌と小簾紅園の歌碑、行列の通過経路を地図で示す。呂久の春の例祭や美江寺宿場まつ…", "src": "吉本新聞ミニコミ 第3号（2007年4月発行・吉本新聞店）", "img": "samples/sample1.jpg"}, {"title": "吉本新聞 第138号 美江神社の狛犬", "cat": "吉本新聞", "color": "#C83256", "app": {"href": "timetraveler.html", "title": "美江寺タイムトラベラー"}, "text": "狛犬の由来と「阿吽」の意味を解説し、美江神社にある二対の狛犬を紹介する号。神殿前の石造りの狛犬（台座に大正六年銘）と、神殿内の瑞穂市指定有形文化財「陶磁のこま犬」（寛政10年・加藤勘六作）を取り上げ、釉薬についても説明す…", "src": "吉本新聞ミニコミ 第138号（2018年7月発行・吉本新聞店）", "img": "samples/sample2.jpg"}, {"title": "火付札（美江寺宿の高札）", "cat": "地域資料", "color": "#588048", "app": {"href": "hitsuke.html", "title": "高札の夜（火付け人狼）"}, "text": "「火付け札」といわれるものである。当時のほとんどの住家は木造であり、藁葺きであったので、燃えやすく、いったん火事になると多くの家が類焼してしまう。それで火事には格別の注意を払っていた。特に火付け（放火）は重罪であった…", "src": "出典：地域の方による手書きの解説メモ「美江寺高札の解説」（撮影：令和六年三月三日）", "quote": "一、火を付けたる者をしらハ早々申出へし、若かくし置におゐてハ其罪重かるへし、たとひ同類た…"}], "built": "2026年12月19日"};
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+document.getElementById("appList").innerHTML = DATA.apps.map(a => `
+  <a class="app" href="${a.href}">
+    <div class="thumb" style="background-image:url('${a.thumb}')"><span class="tag${a.rec ? " rec" : ""}">${esc(a.tag)}</span></div>
+    <div class="body">
+      <h3>${esc(a.title)}</h3>
+      <p>${esc(a.desc)}</p>
+      ${a.from ? `<div class="from">もとにした資料：${esc(a.from)}</div>` : ""}
+      <span class="go">${a.rec ? "使ってみる" : "あそぶ"} →</span>
+    </div>
+  </a>`).join("");
+
+const C = DATA.counts;
+document.getElementById("archiveLead").textContent =
+  `いま${C.total}枚のカードがあり、カードどうしを${C.links}本のリンクが結んでいます（${DATA.built}時点）。`;
+document.getElementById("legend").innerHTML = DATA.legend.map(l =>
+  `<li><i style="background:${l.color}"></i><span>${esc(l.label)}</span><b>${esc(l.value)}</b></li>`).join("");
+
+document.getElementById("samples").innerHTML = DATA.samples.map(s => `
+  <div class="sample">
+    ${s.img ? `<div class="img" style="background-image:url('${s.img}')" role="img" aria-label="${esc(s.title)}の一部"></div>`
+            : `<div class="noimg">${esc(s.quote)}</div>`}
+    <div class="body">
+      <span class="cat" style="background:${s.color}">${esc(s.cat)}</span>
+      <h3>${esc(s.title)}</h3>
+      <p>${esc(s.text)}</p>
+      <div class="src">${esc(s.src)}</div>
+      <a class="to" href="${s.app.href}">関連する試作品 → ${esc(s.app.title)}</a>
+    </div>
+  </div>`).join("");
+</script>
+</body>
+</html>

@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高札の夜 〜美江寺宿 火付け人狼〜</title>
+<style>
+:root{
+  --ink:#0f0d0c; --ink2:#1c1816; --ink3:#2a2420; --paper:#ebe1cc; --dim:#a39886;
+  --shu:#c0392b; --shu2:#e0614f; --gold:#d4ad55; --ok:#7fa36b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--paper);
+  font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","BIZ UDPMincho","Noto Serif JP",serif;line-height:1.7}
+body{min-height:100vh}
+button{font:inherit;cursor:pointer}
+a{color:var(--gold)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.hide{display:none!important}
+
+/* タイトル */
+#title{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+#title::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 120%,rgba(192,57,43,.45),transparent 60%),
+             radial-gradient(ellipse at 50% 0%,rgba(0,0,0,.6),transparent 70%);
+  animation:flick 3.2s infinite alternate}
+@keyframes flick{0%{opacity:.75}30%{opacity:1}55%{opacity:.82}80%{opacity:.95}100%{opacity:.7}}
+.tbox{position:relative;max-width:560px;padding:28px 22px;text-align:center}
+.kosatsu{display:inline-block;writing-mode:vertical-rl;background:#d9cba9;color:#1a1410;
+  padding:18px 12px;border:6px solid #3a2a1c;box-shadow:0 0 40px rgba(0,0,0,.8),inset 0 0 20px rgba(80,50,20,.35);
+  font-size:15px;letter-spacing:.12em;line-height:1.9;height:250px;margin-bottom:18px;text-align:left}
+.kosatsu b{font-size:20px;color:#7a1a10}
+h1{font-size:30px;margin:6px 0 2px;letter-spacing:.12em;text-shadow:0 0 18px rgba(192,57,43,.7)}
+.sub{color:var(--dim);font-size:14px;margin-bottom:18px}
+.story{font-size:14px;color:#d8ccb4;text-align:left;background:rgba(0,0,0,.35);padding:12px 14px;border-left:3px solid var(--shu);margin:0 0 18px}
+.field{display:flex;gap:8px;justify-content:center;align-items:center;margin:10px 0;flex-wrap:wrap}
+input[type=text]{font:inherit;background:var(--ink2);color:var(--paper);border:1px solid #5a4d40;padding:8px 10px;border-radius:4px;width:12em}
+.btn{background:var(--ink3);color:var(--paper);border:1px solid #6d5d4c;padding:10px 16px;border-radius:4px;transition:.15s}
+.btn:hover{border-color:var(--gold);background:#352d27}
+.btn.main{background:var(--shu);border-color:var(--shu2);color:#fff}
+.btn.main:hover{background:var(--shu2)}
+.btn:disabled{opacity:.4;cursor:default}
+.btnrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.small{font-size:12px;color:var(--dim)}
+.err{color:var(--shu2);font-size:14px;min-height:1.4em}
+
+/* ロビー */
+#lobby .code{font-size:42px;letter-spacing:.3em;color:var(--gold);font-family:monospace;margin:4px 0}
+.members{list-style:none;padding:0;margin:10px auto;max-width:320px;text-align:left}
+.members li{padding:6px 10px;border-bottom:1px solid #3a322b}
+
+/* ゲーム */
+#game header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid #3a322b;padding-bottom:6px}
+#game header h2{margin:0;font-size:20px;letter-spacing:.1em}
+.phase{color:var(--gold);font-size:15px}
+.deadline{font-size:13px;color:var(--shu2)}
+.seats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}
+.seat{background:var(--ink2);border:1px solid #3a322b;border-radius:6px;padding:8px 6px;text-align:center;font-size:13px;position:relative;min-height:84px}
+.seat .nm{font-size:14px;font-weight:bold;word-break:break-all}
+.seat .tag{font-size:11px;color:var(--dim)}
+.seat .sv{font-size:12px;color:var(--gold)}
+.seat.me{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.seat.dead{opacity:.38;filter:grayscale(1)}
+.seat.dead .nm{text-decoration:line-through}
+.seat .done{position:absolute;top:4px;right:6px;font-size:11px;color:var(--ok)}
+.seat .rl{font-size:12px;color:var(--shu2);font-weight:bold}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+.panel{background:var(--ink2);border:1px solid #3a322b;border-radius:6px;padding:12px 14px}
+.panel h3{margin:0 0 8px;font-size:16px;color:var(--gold);letter-spacing:.08em}
+.role{font-size:14px;margin-bottom:8px}
+.role b{color:var(--shu2);font-size:17px}
+.priv{font-size:13px;background:rgba(0,0,0,.3);border-left:3px solid var(--gold);padding:6px 10px;margin:6px 0}
+.choices{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{background:var(--ink3);border:1px solid #5a4d40;color:var(--paper);padding:6px 10px;border-radius:16px;font-size:13px}
+.chip.on{background:var(--shu);border-color:var(--shu2);color:#fff}
+.chip:disabled{opacity:.35}
+.preview{font-size:14px;margin:8px 0;padding:8px 10px;background:#13110f;border:1px dashed #5a4d40;min-height:2.4em}
+.wait{color:var(--dim);font-size:14px}
+.log{max-height:430px;overflow-y:auto;font-size:14px}
+.log p{margin:0 0 6px;padding:4px 8px;border-radius:3px;animation:fin .5s}
+@keyframes fin{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.log .night{color:#9fb0d0;background:rgba(40,50,90,.25);text-align:center;letter-spacing:.2em}
+.log .day{color:var(--gold);text-align:center;letter-spacing:.1em}
+.log .fire{color:#ffb39f;background:rgba(192,57,43,.22);border-left:3px solid var(--shu)}
+.log .say b{color:var(--paper)}
+.log .say{color:#d8ccb4}
+.log .vote{color:var(--dim);font-size:13px}
+.log .judge{color:#fff;background:rgba(192,57,43,.35);font-weight:bold}
+.log .sys{color:var(--dim);font-size:12px}
+.log .end{color:var(--gold);font-weight:bold;border:1px solid var(--gold);text-align:center}
+body.isnight{background:#07080d}
+body.isnight .panel,body.isnight .seat{background:#0e1018;border-color:#232838}
+.end-box h3{font-size:20px}
+table.res{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+table.res td,table.res th{border-bottom:1px solid #3a322b;padding:4px 6px;text-align:left}
+.kaisetsu{font-size:14px;color:#d8ccb4}
+.kaisetsu blockquote{margin:6px 0;padding:8px 12px;background:#d9cba9;color:#1a1410;border-left:5px solid #3a2a1c;font-size:14px}
+.kaisetsu table{border-collapse:collapse;margin:6px 0;font-size:13px}
+.kaisetsu td{border:1px solid #5a4d40;padding:3px 8px}
+dialog{background:var(--ink2);color:var(--paper);border:1px solid var(--gold);border-radius:6px;max-width:560px;font-size:14px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+footer{font-size:12px;color:var(--dim);text-align:center;padding:18px 10px}
+@media (max-width:720px){
+  .seats{grid-template-columns:repeat(3,1fr)}
+  .cols{grid-template-columns:1fr}
+  .log{max-height:300px}
+  h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== タイトル ===== -->
+<section id="title">
+  <div class="tbox">
+    <div class="kosatsu"><b>定</b><br>一、火を付けたる者をしらハ早々申出へし<br>若かくし置におゐてハ其罪重かるへし<br>たとひ同類たりといふとも申出るにおいてハ<br>其罪をゆるされ急度御褒美下さるへき事<br>　　正徳元年五月日　奉行</div>
+    <h1>高札の夜</h1>
+    <div class="sub">美江寺宿 火付け人狼</div>
+    <p class="story">正徳元年（1711）、中山道美江寺宿。高札場に新しい札が掲げられた。<br>
+    「火を付けた者を知っているなら、すぐに申し出よ。仲間であっても、申し出れば罪を許し、褒美をとらす」<br>
+    その夜から、宿に火が出るようになった。火付けは、この六人の中にいる。</p>
+    <div class="field"><label>名前 <input type="text" id="myName" maxlength="8" value="旅の者"></label></div>
+    <div class="btnrow">
+      <button class="btn main" id="bSolo">ひとりで遊ぶ（PC 5人と）</button>
+    </div>
+    <div class="btnrow">
+      <button class="btn" id="bHost">部屋をつくる</button>
+      <input type="text" id="joinCode" maxlength="4" placeholder="部屋コード" style="width:7em;text-transform:uppercase">
+      <button class="btn" id="bJoin">部屋に入る</button>
+    </div>
+    <div class="err" id="tErr"></div>
+    <div class="btnrow"><button class="btn" id="bRules">あそびかた</button></div>
+    <p class="small">友だちと遊ぶときは、1人が「部屋をつくる」を押し、出てきた4文字を他の人が入れます（最大6人。足りない席はPCが入ります）。<br>
+    つなぐときだけ無料の中継サーバー（PeerJS）を使います。送るのはゲームの手番と、ここに入れた名前だけです。</p>
+  </div>
+</section>
+
+<!-- ===== ロビー ===== -->
+<section id="lobby" class="hide">
+  <div class="wrap" style="text-align:center;padding-top:60px">
+    <h2>部屋</h2>
+    <div id="lobbyHost">
+      <div class="small">この4文字を、一緒に遊ぶ人に伝えてください</div>
+      <div class="code" id="lobbyCode">----</div>
+    </div>
+    <ul class="members" id="lobbyMembers"></ul>
+    <div class="small" id="lobbyNote"></div>
+    <div class="btnrow">
+      <button class="btn main" id="bStart">この顔ぶれで始める</button>
+      <button class="btn" onclick="location.reload()">やめる</button>
+    </div>
+    <div class="err" id="lErr"></div>
+  </div>
+</section>
+
+<!-- ===== ゲーム ===== -->
+<section id="game" class="hide">
+  <div class="wrap">
+    <header>
+      <h2>高札の夜</h2>
+      <span class="phase" id="gPhase"></span>
+      <span class="deadline" id="gDeadline"></span>
+      <button class="btn" style="padding:4px 10px;font-size:13px" onclick="document.getElementById('rules').showModal()">あそびかた</button>
+    </header>
+    <div class="seats" id="gSeats"></div>
+    <div class="cols">
+      <div class="panel" id="gAction"></div>
+      <div class="panel"><h3>高札場の記録</h3><div class="log" id="gLog"></div></div>
+    </div>
+  </div>
+</section>
+
+<dialog id="rules">
+  <h3 style="color:var(--gold);margin-top:0">あそびかた</h3>
+  <p>6人の中に<b>火付け</b>が1人、<b>名主</b>が1人、残りの4人は<b>宿の者</b>です。自分の役は自分にしか見えません。</p>
+  <ul>
+    <li><b>夜</b>：火付けは家を1軒えらんで火を付けます。その家の人は焼け出され、宿を去ります。名主は1人の帳面を改め、火付けかどうかを知ります。宿の者のだれか1人が、夜に人影を見ることがあります（見間違いもあります）。</li>
+    <li><b>昼</b>：決まった言い方をえらんで、2回ずつ発言します。名主だと名乗ることもできます（うそでも名乗れます）。</li>
+    <li><b>申し出</b>：全員で、火付けだと思う人に投票します。「見送る」もできます。いちばん票の多い人が牢に入れられます。見送りが同じ数以上なら、だれも申し出ません。</li>
+  </ul>
+  <p><b>勝ち負け</b></p>
+  <ul>
+    <li>火付けを申し出られたら宿の勝ち。火付けに投票した人だけが<b>褒美の銀</b>をもらえます。</li>
+    <li>宿の者が残り1人になったら火付けの勝ち。</li>
+    <li><b>三日目の申し出</b>までに見つからなければ、火付けは他所から露見します。隠し置いた罪で<b>宿の全員が罰せられ</b>、だれも勝てません。</li>
+  </ul>
+  <p class="small">無実の人に投票すると、銀が10枚減ります。物語は創作で、銀の額もゲーム用に決めたものです。札の文言は、美江寺宿の復元高札を書き写した地域の方の解説メモから取りました。</p>
+  <div class="btnrow"><button class="btn" onclick="this.closest('dialog').close()">閉じる</button></div>
+</dialog>
+
+<footer>美江寺宿デジタルアーカイブ 試作品（Code for GIFU）｜札の文言：美江寺宿の復元高札と、地域の方による解説メモ</footer>
+
+<script>
+"use strict";
+/* ========== 共通 ========== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const cleanName = s => (String(s || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 8)) || "旅の者";
+
+const ROLE = { ars: "火付け", nan: "名主", vil: "宿の者" };
+const CPU_NAMES = ["馬方の与作", "旅籠のおきよ", "手代の清七", "大工の権六", "豆腐屋のおさと", "寺男の弥平"];
+const SEATS = 6, DEADLINE = 3, REWARD = 30, PENALTY = 10;
+const CLUE_P = 0.4;                         // 人影の手がかりが本当に火付けを指す確率
+const VOTE_TH = { 1: 4.0, 2: 3.2, 3: 2.0 };  // PC が申し出に踏み切る疑いの強さ（日ごと）
+const ID_PREFIX = "miedera-hitsuke-";
+const ARCH = /hitsuke\.html$/.test(location.pathname) ? "index.html" : "アプリ/美江寺アーカイブ・ブラウザ.html";
+const cardLink = (t, label) => esc(label || t);
+
+/* 発言の型 */
+const SAY = {
+  accuse:      { label: "〇〇があやしい", t: true,  lines: ["{t}があやしい。", "{t}の様子がおかしい。ゆうべから目を合わせん。", "わしは{t}を疑っとる。"] },
+  saw:         { label: "ゆうべ〇〇を見た", t: true, lines: ["ゆうべ、{t}が高札場の方へ歩いていくのを見た。", "夜更けに{t}の影を見た。手に何か持っとった。"] },
+  claim_black: { label: "名主と名乗り「〇〇が火付け」", t: true, lines: ["わしは名主じゃ。{t}の帳面を改めた。……{t}こそ火付けじゃ！"] },
+  claim_white: { label: "名主と名乗り「〇〇は白」", t: true, lines: ["わしは名主じゃ。{t}の帳面を改めたが、白じゃった。"] },
+  trust:       { label: "〇〇は信用できる", t: true, lines: ["{t}は信用できる。", "{t}はそんなことをする者ではない。"] },
+  deny:        { label: "わしではない", t: false, lines: ["わしではない！ 誓って、わしではない。", "疑うなら勝手にせい。わしは何もしとらん。"] },
+  silent:      { label: "黙っている", t: false, lines: ["……何も知らん。", "……（黙ってうつむいている）"] },
+};
+
+/* ========== 通信まわりの状態 ========== */
+let G = null;            // 進行役（ホスト）だけが持つ本当の状態
+let isHost = false;
+let mySeat = 0;
+let peer = null, hostConn = null;
+const conns = {};        // ホスト側：peerId → DataConnection
+let LOBBY = null;        // ホスト側：{code, members:[{name, peer}]}
+let lastView = null;
+
+function show(id) { ["title", "lobby", "game"].forEach(x => $(x).classList.toggle("hide", x !== id)); }
+
+/* ========== 進行（ホスト側） ========== */
+const seat = id => G.seats[id];
+const alive = id => G.seats[id] && G.seats[id].alive;
+const aliveIds = () => G.seats.filter(s => s.alive).map(s => s.id);
+const aliveOthers = id => aliveIds().filter(x => x !== id);
+const roleSeat = r => G.seats.find(s => s.role === r);
+const nm = id => G.seats[id].name;
+
+function log(text, cls) { G.log.push({ text, cls: cls || "sys" }); }
+
+function newGame(humans) {
+  const seats = [];
+  humans.forEach((h, i) => seats.push({ id: i, name: h.name, human: true, peer: h.peer, alive: true, silver: 0 }));
+  const names = shuffle(CPU_NAMES.filter(n => !humans.some(h => h.name === n)));
+  while (seats.length < SEATS) seats.push({ id: seats.length, name: names.pop(), human: false, peer: null, alive: true, silver: 0 });
+  const roles = shuffle(["ars", "nan", "vil", "vil", "vil", "vil"]);
+  seats.forEach((s, i) => s.role = roles[i]);
+  G = { phase: "night", day: 1, round: 0, seats, log: [], talk: {}, votes: {}, night: {}, priv: {}, said: [], claims: [], mem: {}, outcome: null, busy: false };
+  seats.forEach(s => { G.priv[s.id] = { clues: [], insp: [] }; if (!s.human) initMem(s.id); });
+  mySeat = seats.findIndex(s => s.peer === "host");
+  log("高札場の札が、風にきしんでいる。火付けはこの六人の中にいる。", "sys");
+  startNight();
+}
+
+function initMem(id) {
+  const m = { susp: {}, goat: null, multi: false };
+  G.seats.forEach(o => { if (o.id !== id) m.susp[o.id] = Math.random() * 0.6; });
+  G.mem[id] = m;
+}
+
+function startNight() {
+  G.phase = "night"; G.night = {};
+  log(`第${G.day}夜`, "night");
+  cpuFill(); sync(); advance();
+}
+
+function nightReady() {
+  const a = roleSeat("ars"), n = roleSeat("nan");
+  return (!a.alive || G.night.burn != null) && (!n.alive || G.night.inspect != null);
+}
+function talkReady() { return aliveIds().every(id => G.talk[id]); }
+function voteReady() { return aliveIds().every(id => id in G.votes); }
+
+function advance() {
+  if (!G || G.busy || G.phase === "end") return;
+  const ready = G.phase === "night" ? nightReady() : G.phase === "talk" ? talkReady() : G.phase === "vote" ? voteReady() : false;
+  if (!ready) return;
+  G.busy = true;
+  setTimeout(() => {
+    G.busy = false;
+    if (G.phase === "night") resolveNight();
+    else if (G.phase === "talk") resolveTalk();
+    else if (G.phase === "vote") resolveVote();
+  }, G.phase === "night" ? 1400 : 700);
+}
+
+function resolveNight() {
+  const ars = roleSeat("ars"), nan = roleSeat("nan");
+  if (nan.alive && G.night.inspect != null) {
+    const t = G.night.inspect;
+    G.priv[nan.id].insp.push({ day: G.day, target: t, ars: seat(t).role === "ars" });
+  }
+  const v = G.night.burn;
+  if (v != null && alive(v)) {
+    seat(v).alive = false;
+    log(`${nm(v)}の家から火が出た。${nm(v)}は焼け出され、宿を去った。`, "fire");
+    // 名主を名乗っていた者が焼かれた → その名乗りは本当だったと見る
+    const cl = G.claims.filter(c => c.by === v);
+    if (cl.length) for (const id in G.mem) {
+      if (!alive(+id)) continue;
+      cl.forEach(c => { G.mem[id].susp[c.target] = (G.mem[id].susp[c.target] || 0) + (c.black ? 6 : -3); });
+    }
+  }
+  // 人影の手がかり
+  const holders = aliveIds().filter(id => seat(id).role !== "ars");
+  if (holders.length && ars.alive) {
+    const h = pick(holders);
+    let t = Math.random() < CLUE_P ? ars.id : pick(aliveOthers(h).filter(x => x !== ars.id).concat([ars.id]));
+    if (t !== h) {
+      G.priv[h].clues.push({ day: G.day, target: t });
+      if (G.mem[h]) G.mem[h].susp[t] += 2.5;
+    }
+  }
+  if (checkWin()) return;
+  G.phase = "talk"; G.round = 1; G.talk = {};
+  log(`第${G.day}日 — 夜が明けた。宿の者が高札場に集まる。`, "day");
+  cpuFill(); sync(); advance();
+}
+
+function resolveTalk() {
+  const now = [];
+  aliveIds().forEach(id => {
+    const st = G.talk[id];
+    const line = pick(SAY[st.type].lines).replace(/\{t\}/g, st.target != null ? nm(st.target) : "");
+    log(`<b>${esc(nm(id))}</b>「${esc(line)}」`, "say");
+    const rec = { by: id, type: st.type, target: st.target, day: G.day, round: G.round };
+    G.said.push(rec); now.push(rec);
+    if (st.type === "claim_black" || st.type === "claim_white") G.claims.push({ by: id, target: st.target, black: st.type === "claim_black" });
+  });
+  now.forEach(rec => { for (const id in G.mem) cpuHear(+id, rec); });
+  if (G.round === 1) {
+    G.round = 2; G.talk = {};
+    log("――もう一巡。", "sys");
+  } else {
+    G.phase = "vote"; G.votes = {};
+    log(`申し出の刻。火付けだと思う者を申し出よ。${G.day >= DEADLINE ? "<b>今日が最後の申し出だ。</b>" : ""}`, "day");
+  }
+  cpuFill(); sync(); advance();
+}
+
+function resolveVote() {
+  const tally = {}; let skip = 0;
+  const parts = [];
+  aliveIds().forEach(id => {
+    const t = G.votes[id];
+    if (t == null) { skip++; parts.push(`${esc(nm(id))}→見送る`); }
+    else { tally[t] = (tally[t] || 0) + 1; parts.push(`${esc(nm(id))}→${esc(nm(t))}`); }
+  });
+  log("申し出：" + parts.join("、"), "vote");
+  let top = -1, topN = 0, tie = false;
+  for (const t in tally) { if (tally[t] > topN) { top = +t; topN = tally[t]; tie = false; } else if (tally[t] === topN) tie = true; }
+  const voters = t => aliveIds().filter(id => G.votes[id] === t);
+
+  if (top < 0 || tie || skip >= topN) {
+    log("申し出はまとまらなかった。だれも牢に入らない。", "judge");
+  } else if (seat(top).role === "ars") {
+    const vs = voters(top);
+    vs.forEach(id => seat(id).silver += REWARD);
+    log(`${esc(nm(top))}が牢に引き立てられた。帳面から火打ち石と油が出てきた。<b>火付けは${esc(nm(top))}だった。</b>`, "judge");
+    log(`申し出た ${vs.map(id => esc(nm(id))).join("・")} に、褒美の銀${REWARD}枚が下された。`, "sys");
+    seat(top).alive = false;
+    return endGame("vil");
+  } else {
+    seat(top).alive = false;
+    voters(top).forEach(id => seat(id).silver = Math.max(0, seat(id).silver - PENALTY));
+    log(`${esc(nm(top))}が牢に入れられた。……だが、${esc(nm(top))}は火付けではなかった。`, "judge");
+    for (const id in G.mem) voters(top).forEach(v => { if (+id !== v) G.mem[id].susp[v] += 1.2; });
+  }
+  if (checkWin()) return;
+  if (G.day >= DEADLINE) return endGame("roken");
+  G.day++;
+  startNight();
+}
+
+function checkWin() {
+  const ars = roleSeat("ars");
+  if (!ars.alive) { endGame("vil"); return true; }
+  const inn = aliveIds().filter(id => id !== ars.id).length;
+  if (inn <= 1) { endGame("ars"); return true; }
+  return false;
+}
+
+function endGame(kind) {
+  G.phase = "end"; G.outcome = kind;
+  const a = roleSeat("ars");
+  if (kind === "vil") log("宿に静けさが戻った。高札場の札は、今夜も風にきしんでいる。", "end");
+  if (kind === "ars") { a.silver += 50; log(`宿は焼け野原になった。火付けの${esc(a.name)}は、闇にまぎれて消えた。`, "end"); }
+  if (kind === "roken") log(`三日たっても火付けは見つからなかった。代官所の調べで、火付けの${esc(a.name)}は他所から露見した。隠し置いた罪で、名主も五人組も、一類ともに罰せられた。`, "end");
+  sync();
+}
+
+/* プレイヤーの手番を受け取る */
+function handleAct(sid, a) {
+  if (!G || G.phase === "end") return;
+  const s = seat(sid);
+  if (!s || !s.alive || !a) return;
+  const okT = t => Number.isInteger(t) && alive(t) && t !== sid;
+  if (G.phase === "night") {
+    if (a.kind === "burn" && s.role === "ars" && okT(a.target)) G.night.burn = a.target;
+    if (a.kind === "inspect" && s.role === "nan" && okT(a.target)) G.night.inspect = a.target;
+  } else if (G.phase === "talk" && a.kind === "say" && SAY[a.type] && !G.talk[sid]) {
+    if (SAY[a.type].t && !okT(a.target)) return;
+    G.talk[sid] = { type: a.type, target: SAY[a.type].t ? a.target : null };
+  } else if (G.phase === "vote" && a.kind === "vote" && !(sid in G.votes)) {
+    if (a.target != null && !okT(a.target)) return;
+    G.votes[sid] = a.target == null ? null : a.target;
+  } else return;
+  sync(); advance();
+}
+
+/* ========== PC の考え ========== */
+function effSusp(id, x) {
+  let v = G.mem[id].susp[x] || 0;
+  const s = seat(id);
+  if (s.role === "nan") G.priv[id].insp.forEach(i => { if (i.target === x) v = i.ars ? 100 : -50; });
+  return v;
+}
+function topSusp(id, list) {
+  let best = null, bv = -Infinity;
+  list.forEach(x => { const v = effSusp(id, x) + Math.random() * 0.3; if (v > bv) { bv = v; best = x; } });
+  return { id: best, v: bv };
+}
+/* 公の場での疑いの集まり具合（火付けが波に乗るのに使う） */
+function publicHeat(exclude) {
+  const h = {};
+  G.said.filter(r => r.day === G.day).forEach(r => {
+    if (r.target == null || !alive(r.target) || r.target === exclude) return;
+    const w = { accuse: 1, saw: 1.5, claim_black: 3, claim_white: -1.5, trust: -0.7 }[r.type] || 0;
+    h[r.target] = (h[r.target] || 0) + w;
+  });
+  return h;
+}
+
+function cpuFill() {
+  G.seats.forEach(s => {
+    if (s.human || !s.alive) return;
+    if (G.phase === "night") {
+      if (s.role === "ars" && G.night.burn == null) G.night.burn = cpuBurn(s.id);
+      if (s.role === "nan" && G.night.inspect == null) G.night.inspect = cpuInspect(s.id);
+    } else if (G.phase === "talk" && !G.talk[s.id]) G.talk[s.id] = cpuSay(s.id);
+    else if (G.phase === "vote" && !(s.id in G.votes)) G.votes[s.id] = cpuVote(s.id);
+  });
+}
+
+function cpuBurn(id) {
+  const others = aliveOthers(id);
+  const claimants = others.filter(x => G.claims.some(c => c.by === x));
+  const accuser = others.filter(x => G.said.some(r => r.by === x && r.target === id && (r.type === "claim_black" || r.type === "saw")));
+  if (claimants.length && Math.random() < 0.8) return pick(claimants);
+  if (accuser.length && Math.random() < 0.7) return pick(accuser);
+  return pick(others);
+}
+function cpuInspect(id) {
+  const done = G.priv[id].insp.map(i => i.target);
+  const c = aliveOthers(id).filter(x => !done.includes(x));
+  return topSusp(id, c.length ? c : aliveOthers(id)).id;
+}
+
+function cpuSay(id) {
+  const s = seat(id), m = G.mem[id], others = aliveOthers(id);
+  const today = G.said.filter(r => r.day === G.day);
+  const onMe = today.filter(r => r.target === id && alive(r.by) && ["accuse", "saw", "claim_black"].includes(r.type));
+
+  if (s.role === "ars") {
+    const black = G.claims.filter(c => c.black && c.target === id && alive(c.by)).pop();
+    if (black && Math.random() < 0.75) return { type: "claim_black", target: black.by };
+    if (onMe.length && Math.random() < 0.55) return { type: "accuse", target: pick(onMe).by };
+    if (onMe.length && Math.random() < 0.5) return { type: "deny", target: null };
+    if (m.goat == null || !alive(m.goat)) {
+      const heat = publicHeat(id); const hk = Object.keys(heat).map(Number).filter(x => heat[x] > 0);
+      m.goat = hk.length ? hk.sort((a, b) => heat[b] - heat[a])[0] : pick(others);
+    }
+    if (G.round === 1 && !G.claims.length && Math.random() < 0.25) return { type: "claim_black", target: m.goat };  // にせ名主
+    const r = Math.random();
+    if (r < 0.4) return { type: "accuse", target: m.goat };
+    if (r < 0.65) return { type: "saw", target: m.goat };
+    if (r < 0.8) return { type: "trust", target: pick(others.filter(x => x !== m.goat)) ?? m.goat };
+    return { type: "silent", target: null };
+  }
+
+  if (s.role === "nan") {
+    const found = G.priv[id].insp.find(i => i.ars && alive(i.target));
+    if (found) return { type: "claim_black", target: found.target };
+    const white = G.priv[id].insp.filter(i => !i.ars && alive(i.target)).pop();
+    if (white && G.round === 2 && today.some(r => r.target === white.target && ["accuse", "saw", "claim_black"].includes(r.type)) && Math.random() < 0.7)
+      return { type: "claim_white", target: white.target };
+  }
+
+  if (onMe.length && Math.random() < 0.5) return { type: "deny", target: null };
+  const clue = G.priv[id].clues.find(c => c.day === G.day && alive(c.target));
+  if (clue && G.round === 1) return { type: "saw", target: clue.target };
+  const t = topSusp(id, others);
+  if (t.v >= 2) return { type: "accuse", target: t.id };
+  if (Math.random() < 0.5) return { type: "silent", target: null };
+  let low = null, lv = Infinity; others.forEach(x => { const v = effSusp(id, x); if (v < lv) { lv = v; low = x; } });
+  return { type: "trust", target: low };
+}
+
+function cpuHear(id, r) {
+  if (r.by === id || !G.mem[id]) return;
+  const s = seat(id), m = G.mem[id], add = (x, v) => { if (x != null) m.susp[x] = (m.susp[x] || 0) + v; };
+  const claimants = [...new Set(G.claims.map(c => c.by))];
+  switch (r.type) {
+    case "claim_black":
+    case "claim_white": {
+      if (s.role === "nan") { add(r.by, 10); return; }                       // 本物の名主は、にせ名主を見抜く
+      if (r.target === id && r.type === "claim_black" && s.role !== "ars") { add(r.by, 8); return; }
+      if (claimants.length > 1 && !m.multi) { m.multi = true; claimants.forEach(c => { if (c !== id) add(c, 1.5); }); }
+      const w = claimants.length > 1 ? 0.4 : 1;
+      add(r.target, r.type === "claim_black" ? 6 * w : -3 * w);
+      return;
+    }
+    case "accuse": if (r.target === id && s.role !== "ars") add(r.by, 2.5); else add(r.target, 0.6); return;
+    case "saw":    if (r.target === id && s.role !== "ars") add(r.by, 3); else add(r.target, 1.0); return;
+    case "trust":  add(r.target, -0.8); return;
+    case "deny":   add(r.by, -0.3); return;
+    case "silent": add(r.by, 0.3); return;
+  }
+}
+
+function cpuVote(id) {
+  const s = seat(id), others = aliveOthers(id);
+  if (s.role === "ars") {
+    const heat = publicHeat(id); const hk = Object.keys(heat).map(Number).filter(x => heat[x] > 0 && x !== id);
+    if (hk.length) return hk.sort((a, b) => heat[b] - heat[a])[0];
+    return G.mem[id].goat != null && alive(G.mem[id].goat) ? G.mem[id].goat : pick(others);
+  }
+  const t = topSusp(id, others);
+  const th = VOTE_TH[Math.min(G.day, DEADLINE)];
+  return t.v >= th ? t.id : null;
+}
+
+/* ========== 画面用のデータ（役は本人と終了後だけ見せる） ========== */
+function viewFor(sid) {
+  const ph = G.phase;
+  const need = (() => {
+    const s = G.seats[sid];
+    if (!s || !s.alive || ph === "end") return null;
+    if (ph === "night") {
+      if (s.role === "ars" && G.night.burn == null) return "burn";
+      if (s.role === "nan" && G.night.inspect == null) return "inspect";
+      return null;
+    }
+    if (ph === "talk") return G.talk[sid] ? null : "say";
+    if (ph === "vote") return sid in G.votes ? null : "vote";
+    return null;
+  })();
+  return {
+    phase: ph, day: G.day, round: G.round, me: sid, outcome: G.outcome, need,
+    seats: G.seats.map(s => ({
+      id: s.id, name: s.name, human: s.human, alive: s.alive, silver: s.silver,
+      role: (s.id === sid || ph === "end") ? s.role : null,
+      done: ph === "talk" ? !!G.talk[s.id] : ph === "vote" ? (s.id in G.votes) : false,
+    })),
+    log: G.log,
+    priv: G.priv[sid] || { clues: [], insp: [] },
+    canRestart: ph === "end" && isHost,
+  };
+}
+
+function sync() {
+  if (!G) return;
+  if (mySeat >= 0) render(viewFor(mySeat));
+  G.seats.forEach(s => {
+    if (s.human && s.peer && s.peer !== "host" && conns[s.peer] && conns[s.peer].open)
+      conns[s.peer].send({ type: "view", v: viewFor(s.id) });
+  });
+}
+
+/* ========== 描画（ホストもゲストも同じ） ========== */
+let ui = { key: "", type: null, target: null };
+
+function act(a) {
+  if (isHost) handleAct(mySeat, a);
+  else if (hostConn && hostConn.open) hostConn.send({ type: "act", a });
+}
+
+function render(v) {
+  lastView = v;
+  show("game");
+  const key = v.phase + v.day + "-" + v.round;
+  if (ui.key !== key) ui = { key, type: null, target: null };
+  document.body.classList.toggle("isnight", v.phase === "night");
+  const sname = id => v.seats[id].name;
+
+  $("gPhase").textContent = v.phase === "night" ? `第${v.day}夜` : v.phase === "talk" ? `第${v.day}日・話し合い（${v.round}巡目）` : v.phase === "vote" ? `第${v.day}日・申し出` : "決着";
+  $("gDeadline").textContent = v.phase === "end" ? "" : (v.day >= DEADLINE ? "今日が最後の申し出" : `露見まで あと${DEADLINE - v.day + 1}日`);
+
+  $("gSeats").innerHTML = v.seats.map(s => `
+    <div class="seat ${s.id === v.me ? "me" : ""} ${s.alive ? "" : "dead"}">
+      ${s.done && s.alive ? '<span class="done">済</span>' : ""}
+      <div class="nm">${esc(s.name)}</div>
+      <div class="tag">${s.id === v.me ? "あなた" : s.human ? "人" : "PC"}${s.alive ? "" : "・去った"}</div>
+      ${s.role ? `<div class="rl">${ROLE[s.role]}</div>` : ""}
+      <div class="sv">銀 ${s.silver}枚</div>
+    </div>`).join("");
+
+  const lg = $("gLog");
+  lg.innerHTML = v.log.map(e => `<p class="${e.cls}">${e.text}</p>`).join("");
+  lg.scrollTop = lg.scrollHeight;
+
+  const me = v.seats[v.me];
+  let h = "";
+  if (v.phase !== "end") {
+    h += `<div class="role">あなたの役：<b>${ROLE[me.role]}</b></div>`;
+    h += roleHint(me.role);
+    v.priv.clues.forEach(c => h += `<div class="priv">第${c.day}夜に見たもの：夜更け、<b>${esc(sname(c.target))}</b>の影を見た気がする（見間違いかもしれない）</div>`);
+    v.priv.insp.forEach(i => h += `<div class="priv">第${i.day}夜の帳面改め：<b>${esc(sname(i.target))}</b> は ${i.ars ? '<b style="color:var(--shu2)">火付けの印がある！</b>' : "白（火付けではない）"}</div>`);
+  }
+  const others = v.seats.filter(s => s.alive && s.id !== v.me);
+  const tBtns = (kind, cur) => others.map(s => `<button class="chip ${cur === s.id ? "on" : ""}" data-${kind}="${s.id}">${esc(s.name)}</button>`).join("");
+
+  if (v.phase === "end") {
+    h += endHTML(v);
+  } else if (!me.alive) {
+    h += `<p class="wait">あなたは宿を去った。……見守ることしかできない。</p>`;
+  } else if (v.need === "burn") {
+    h += `<h3>どの家に火を付ける？</h3><div class="choices">${tBtns("burn")}</div>`;
+  } else if (v.need === "inspect") {
+    h += `<h3>だれの帳面を改める？</h3><div class="choices">${tBtns("inspect")}</div>`;
+  } else if (v.phase === "night") {
+    h += `<p class="wait">${me.role === "vil" ? "眠れぬ夜……。どこかで戸の閉まる音がした。" : "手は打った。夜が明けるのを待つ。"}</p>`;
+  } else if (v.need === "say") {
+    h += `<h3>発言をえらぶ</h3><div class="choices">${Object.entries(SAY).map(([k, o]) => `<button class="chip ${ui.type === k ? "on" : ""}" data-type="${k}">${o.label}</button>`).join("")}</div>`;
+    if (ui.type && SAY[ui.type].t) h += `<div class="small">だれについて？</div><div class="choices">${tBtns("target", ui.target)}</div>`;
+    const ok = ui.type && (!SAY[ui.type].t || ui.target != null);
+    h += `<div class="preview">${ok ? esc(SAY[ui.type].lines[0].replace(/\{t\}/g, ui.target != null ? sname(ui.target) : "")) : "……"}</div>`;
+    h += `<button class="btn main" id="bSay" ${ok ? "" : "disabled"}>これを言う</button>`;
+  } else if (v.need === "vote") {
+    h += `<h3>火付けだと思う者を申し出る</h3><div class="choices">${tBtns("vote")}<button class="chip" data-vote="skip">見送る</button></div>
+          <p class="small">当たれば銀${REWARD}枚。無実の者を申し出ると銀${PENALTY}枚を失う。</p>`;
+  } else {
+    const wait = v.seats.filter(s => s.alive && !s.done).map(s => esc(s.name));
+    h += `<p class="wait">ほかの者を待っている……${wait.length ? "（" + wait.join("・") + "）" : ""}</p>`;
+  }
+  $("gAction").innerHTML = h;
+
+  const A = $("gAction");
+  A.querySelectorAll("[data-burn]").forEach(b => b.onclick = () => act({ kind: "burn", target: +b.dataset.burn }));
+  A.querySelectorAll("[data-inspect]").forEach(b => b.onclick = () => act({ kind: "inspect", target: +b.dataset.inspect }));
+  A.querySelectorAll("[data-type]").forEach(b => b.onclick = () => { ui.type = b.dataset.type; render(lastView); });
+  A.querySelectorAll("[data-target]").forEach(b => b.onclick = () => { ui.target = +b.dataset.target; render(lastView); });
+  A.querySelectorAll("[data-vote]").forEach(b => b.onclick = () => act({ kind: "vote", target: b.dataset.vote === "skip" ? null : +b.dataset.vote }));
+  const bs = $("bSay"); if (bs) bs.onclick = () => act({ kind: "say", type: ui.type, target: SAY[ui.type].t ? ui.target : null });
+  const br = $("bRestart"); if (br) br.onclick = restart;
+}
+
+function roleHint(r) {
+  if (r === "ars") return `<div class="priv">夜ごとに家を1軒焼く。昼は宿の者のふりをして、疑いを他人に向けよ。名主を名乗るのも手だ。</div>`;
+  if (r === "nan") return `<div class="priv">夜ごとに1人の帳面を改められる。名乗り出れば頼られるが、火付けにも狙われる。</div>`;
+  return `<div class="priv">火付けを見つけて申し出よ。三日のうちに見つけなければ、宿の全員が罰せられる。</div>`;
+}
+
+function endHTML(v) {
+  const head = { vil: "宿の勝ち", ars: "火付けの勝ち", roken: "全員の負け（他所より露見）" }[v.outcome];
+  const rows = v.seats.slice().sort((a, b) => b.silver - a.silver).map(s =>
+    `<tr><td>${esc(s.name)}${s.id === v.me ? "（あなた）" : ""}</td><td>${ROLE[s.role]}</td><td>${s.alive ? "残った" : "去った"}</td><td>銀 ${s.silver}枚</td></tr>`).join("");
+  return `<div class="end-box">
+    <h3>${head}</h3>
+    <table class="res"><tr><th>名前</th><th>役</th><th></th><th>褒美</th></tr>${rows}</table>
+    <div class="btnrow">${v.canRestart ? '<button class="btn main" id="bRestart">もう一度（同じ顔ぶれで）</button>' : ""}<button class="btn" onclick="location.reload()">はじめの画面へ</button></div>
+    ${v.canRestart ? "" : (isHost ? "" : '<p class="small">もう一度遊ぶときは、部屋をつくった人が押します。</p>')}
+    <div class="kaisetsu">
+      <h3>この夜のもとになった札</h3>
+      <p>美江寺宿の高札場には、正徳元年（1711）の札が六枚掲げられていました。そのうちの一枚が「火付札」です。</p>
+      <blockquote>一、火を付けたる者をしらハ早々申出へし、若かくし置におゐてハ其罪重かるへし、たとひ同類たりといふとも申出るにおいてハ其罪をゆるされ急度御褒美下さるへき事</blockquote>
+      <p>木造で藁葺きの家が多かった宿場では、火付け（放火）は重罪でした。知っていて隠せば罪が重くなり、仲間でも申し出れば許して褒美を出す、と札は定めています。</p>
+      <h3>「申し出」と「連座」は、本当は何に使われたか</h3>
+      <p>同じ高札場の「切支丹札」は、隠れてキリスト教を信じる人を見つけるための札でした。訴え出た人への褒美は銀で決められていました。</p>
+      <table><tr><td>はてれん（宣教師）の訴人</td><td>銀五百枚</td></tr><tr><td>いるまん（修道士）の訴人</td><td>銀三百枚</td></tr><tr><td>立かへり者の訴人</td><td>同断</td></tr><tr><td>同宿並宗門の訴人</td><td>銀百枚</td></tr></table>
+      <p>隠していたことが他所から露見すれば、名主や五人組まで一類ともに罰せられました。このゲームの「露見すれば全員が罰せられる」は、この定めから取っています。住民どうしに見張らせ、申し出させる仕組みは、実際には信仰を理由に人を追いつめるために使われました。このゲームでは火付けを相手にしていますが、仕組みの怖さは同じです。</p>
+      <p class="small">ゲームの銀の額（褒美${REWARD}枚など）はゲーム用に決めたものです。札の文言は、美江寺宿の復元高札を書き写した地域の方の解説メモから取りました。</p>
+      <p>札の全文と解説：${cardLink("火付札（美江寺宿の高札）", "火付札")} ／ ${cardLink("切支丹札（美江寺宿の高札）", "切支丹札")} ／ ${cardLink("美江寺宿の高札（正徳元年）", "六枚の高札")}</p>
+    </div>
+  </div>`;
+}
+
+function restart() {
+  if (!isHost || !G) return;
+  const humans = G.seats.filter(s => s.human).sort((a, b) => (a.peer === "host" ? -1 : b.peer === "host" ? 1 : a.id - b.id)).map(s => ({ name: s.name, peer: s.peer }));
+  newGame(humans);
+}
+
+/* ========== 通信（PeerJS） ========== */
+function loadPeer() {
+  return new Promise((res, rej) => {
+    if (window.Peer) return res();
+    const s = document.createElement("script");
+    s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+    s.onload = () => res();
+    s.onerror = () => rej(new Error("通信の部品を読み込めませんでした。ネットにつながっているか確かめてください。"));
+    document.head.appendChild(s);
+  });
+}
+function genCode() { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < 4; i++) s += c[rnd(c.length)]; return s; }
+
+async function hostRoom(name, tries = 0) {
+  try { await loadPeer(); } catch (e) { $("tErr").textContent = e.message; return; }
+  const code = genCode();
+  peer = new Peer(ID_PREFIX + code);
+  peer.on("open", () => {
+    isHost = true;
+    LOBBY = { code, members: [{ name, peer: "host" }] };
+    showLobby();
+  });
+  peer.on("error", e => {
+    if (e.type === "unavailable-id" && tries < 5) { peer.destroy(); hostRoom(name, tries + 1); return; }
+    const msg = "通信エラー：" + (e.type || e.message) + "（ひとりで遊ぶモードは使えます）";
+    $("tErr").textContent = msg; $("lErr").textContent = msg;
+  });
+  peer.on("connection", c => {
+    c.on("data", d => onHostData(c, d));
+    c.on("close", () => onGuestLeft(c.peer));
+  });
+}
+
+const seen = {};          // ホスト側：peerId → 最後に届いた時刻
+setInterval(() => {
+  if (!isHost) return;
+  const now = Date.now();
+  Object.entries(conns).forEach(([pid, c]) => {
+    if (c.open) c.send({ type: "ping" });
+    if (now - (seen[pid] || now) > 15000) { try { c.close(); } catch (e) {} onGuestLeft(pid); }
+  });
+}, 3000);
+
+function onHostData(c, d) {
+  seen[c.peer] = Date.now();
+  if (!d || typeof d !== "object") return;
+  if (d.type === "hello") {
+    if (G) { c.send({ type: "reject", why: "もう始まっています。終わるまで待ってください。" }); return; }
+    if (LOBBY.members.length >= SEATS) { c.send({ type: "reject", why: "満員です（6人まで）。" }); return; }
+    let name = cleanName(d.name);
+    while (LOBBY.members.some(m => m.name === name)) name = name.slice(0, 7) + "'";
+    conns[c.peer] = c;
+    LOBBY.members.push({ name, peer: c.peer });
+    showLobby();
+  } else if (d.type === "act" && G) {
+    const s = G.seats.find(x => x.human && x.peer === c.peer);
+    if (s) handleAct(s.id, d.a);
+  }
+}
+
+function onGuestLeft(pid) {
+  delete conns[pid];
+  if (!G) {
+    if (LOBBY) { LOBBY.members = LOBBY.members.filter(m => m.peer !== pid); showLobby(); }
+    return;
+  }
+  const s = G.seats.find(x => x.human && x.peer === pid);
+  if (!s) return;
+  s.human = false; s.peer = null; initMem(s.id);
+  log(`${esc(s.name)}との接続が切れた。ここからはPCが代わりに動く。`, "sys");
+  if (G.phase !== "end") { cpuFill(); sync(); advance(); } else sync();
+}
+
+function showLobby() {
+  show("lobby");
+  $("lobbyHost").classList.toggle("hide", !isHost);
+  $("bStart").classList.toggle("hide", !isHost);
+  const members = isHost ? LOBBY.members : (lastLobby || []);
+  if (isHost) $("lobbyCode").textContent = LOBBY.code;
+  $("lobbyMembers").innerHTML = members.map(m => `<li>${esc(m.name)}${m.peer === "host" || m.host ? "（部屋をつくった人）" : ""}</li>`).join("") +
+    Array.from({ length: SEATS - members.length }, () => `<li class="small">（PC が入ります）</li>`).join("");
+  $("lobbyNote").textContent = isHost ? "そろったら「この顔ぶれで始める」を押してください。" : "部屋をつくった人が始めるのを待っています……";
+  if (isHost) {
+    const list = LOBBY.members.map(m => ({ name: m.name, host: m.peer === "host" }));
+    Object.values(conns).forEach(c => c.open && c.send({ type: "lobby", members: list }));
+  }
+}
+
+let lastLobby = null;
+async function joinRoom(name, code) {
+  try { await loadPeer(); } catch (e) { $("tErr").textContent = e.message; return; }
+  $("tErr").textContent = "つないでいます……";
+  peer = new Peer();
+  peer.on("open", () => {
+    hostConn = peer.connect(ID_PREFIX + code, { reliable: true });
+    hostConn.on("open", () => {
+      $("tErr").textContent = ""; hostConn.send({ type: "hello", name }); lastLobby = []; showLobby();
+      hostSeen = Date.now();
+      setInterval(() => {
+        if (hostConn.open) hostConn.send({ type: "ping" });
+        if (!hostLost && Date.now() - hostSeen > 15000) { hostLost = true; hostGone(); }
+      }, 3000);
+    });
+    hostConn.on("data", d => {
+      hostSeen = Date.now();
+      if (!d) return;
+      if (d.type === "lobby") { lastLobby = d.members; if (!lastView) showLobby(); }
+      else if (d.type === "view") render(d.v);
+      else if (d.type === "reject") { show("title"); $("tErr").textContent = d.why; }
+    });
+    hostConn.on("close", () => { if (!hostLost) { hostLost = true; hostGone(); } });
+  });
+  peer.on("error", e => {
+    show("title");
+    $("tErr").textContent = e.type === "peer-unavailable" ? "その部屋は見つかりません。コードを確かめてください。" : "通信エラー：" + (e.type || e.message);
+  });
+}
+let hostSeen = 0, hostLost = false;
+function hostGone() {
+  const msg = "部屋との接続が切れました。部屋をつくった人の画面が閉じられたか、通信が途切れたようです。";
+  if (lastView) log0(msg); else { show("title"); $("tErr").textContent = msg; }
+}
+function log0(msg) { const lg = $("gLog"); lg.insertAdjacentHTML("beforeend", `<p class="judge">${esc(msg)}</p>`); lg.scrollTop = lg.scrollHeight; }
+
+/* ========== ボタン ========== */
+$("bSolo").onclick = () => { isHost = true; newGame([{ name: cleanName($("myName").value), peer: "host" }]); };
+$("bHost").onclick = () => { $("tErr").textContent = "部屋をつくっています……"; hostRoom(cleanName($("myName").value)); };
+$("bJoin").onclick = () => {
+  const code = $("joinCode").value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{4}$/.test(code)) { $("tErr").textContent = "部屋コードは4文字です。"; return; }
+  joinRoom(cleanName($("myName").value), code);
+};
+$("bStart").onclick = () => { if (isHost && LOBBY) newGame(LOBBY.members.map(m => ({ name: m.name, peer: m.peer }))); };
+$("bRules").onclick = () => $("rules").showModal();
+</script>
+</body>
+</html>
