@@ -206,8 +206,8 @@ const SEATS = 6, DEADLINE = 3, REWARD = 30, PENALTY = 10;
 const CLUE_P = 0.4;                         // 人影の手がかりが本当に火付けを指す確率
 const VOTE_TH = { 1: 4.0, 2: 3.2, 3: 2.0 };  // PC が申し出に踏み切る疑いの強さ（日ごと）
 const ID_PREFIX = "miedera-hitsuke-";
-const ARCH = /hitsuke\.html$/.test(location.pathname) ? "index.html" : "アプリ/美江寺アーカイブ・ブラウザ.html";
-const cardLink = (t, label) => esc(label || t);
+const ARCH = /hitsuke\.html$/.test(location.pathname) ? "archive.html" : "アプリ/美江寺アーカイブ・ブラウザ.html";
+const cardLink = (t, label) => `<a href="${ARCH}#card/${encodeURIComponent(t)}" target="_blank">${esc(label || t)}</a>`;
 
 /* 発言の型 */
 const SAY = {
@@ -673,7 +673,7 @@ function endHTML(v) {
       <table><tr><td>はてれん（宣教師）の訴人</td><td>銀五百枚</td></tr><tr><td>いるまん（修道士）の訴人</td><td>銀三百枚</td></tr><tr><td>立かへり者の訴人</td><td>同断</td></tr><tr><td>同宿並宗門の訴人</td><td>銀百枚</td></tr></table>
       <p>隠していたことが他所から露見すれば、名主や五人組まで一類ともに罰せられました。このゲームの「露見すれば全員が罰せられる」は、この定めから取っています。住民どうしに見張らせ、申し出させる仕組みは、実際には信仰を理由に人を追いつめるために使われました。このゲームでは火付けを相手にしていますが、仕組みの怖さは同じです。</p>
       <p class="small">ゲームの銀の額（褒美${REWARD}枚など）はゲーム用に決めたものです。札の文言は、美江寺宿の復元高札を書き写した地域の方の解説メモから取りました。</p>
-      <p>札の全文と解説：${cardLink("火付札（美江寺宿の高札）", "火付札")} ／ ${cardLink("切支丹札（美江寺宿の高札）", "切支丹札")} ／ ${cardLink("美江寺宿の高札（正徳元年）", "六枚の高札")}</p>
+      <p>札のことをもっと知る：${cardLink("火付札（美江寺宿の高札）", "火付札")} ／ ${cardLink("切支丹札（美江寺宿の高札）", "切支丹札")} ／ ${cardLink("美江寺宿の高札（正徳元年）", "六枚の高札")}</p>
     </div>
   </div>`;
 }

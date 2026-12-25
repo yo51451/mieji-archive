@@ -16,6 +16,7 @@ header.hero{background:var(--ai);color:#fff;padding:44px 0 36px}
 .hero .kicker{color:var(--kin);font-weight:700;font-size:14px;letter-spacing:.05em}
 .hero h1{margin:6px 0 8px;font-size:clamp(26px,4.6vw,42px);line-height:1.3}
 .hero p{margin:0;max-width:720px;color:var(--ai-l);font-size:16px}
+.hero .jump.sub{background:#fff;color:var(--ai)}
 .hero .jump{display:inline-block;margin-top:18px;background:var(--beni);color:#fff;text-decoration:none;font-weight:700;padding:10px 20px;border-radius:999px}
 section{padding:44px 0 8px}
 h2{font-size:24px;margin:0 0 6px;color:var(--ai);border-left:6px solid var(--beni);padding-left:12px;line-height:1.4}
@@ -58,6 +59,10 @@ h2{font-size:24px;margin:0 0 6px;color:var(--ai);border-left:6px solid var(--ben
 .sample .src{font-size:12px;color:var(--gray)}
 .sample .to{font-size:14px;font-weight:700}
 .note{background:var(--kin-l);border:1px solid var(--kin);border-radius:10px;padding:12px 16px;margin-top:20px;font-size:14.5px}
+.doors{display:grid;gap:8px;margin-top:16px}
+.doors a{display:block;background:var(--ai);color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px}
+.doors a::after{content:"→";float:right}
+.doors a:hover{background:var(--beni)}
 /* 活動 */
 table{border-collapse:collapse;width:100%;font-size:14.5px}
 th,td{border-bottom:1px solid var(--mgray);padding:10px 8px;text-align:left;vertical-align:top}
@@ -76,7 +81,7 @@ footer p{margin:4px 0}
     <div class="kicker">中山道 美江寺宿デジタルアーカイブ（試作）</div>
     <h1>美江寺の古い資料を、<br>みんなで記録して、遊べる形に。</h1>
     <p>岐阜県瑞穂市・中山道美江寺宿。地域の方が集めてきた資料や手書きの地域新聞を、年長者と若い世代が一緒に1件ずつ記録しています。集めた記録から、まち歩きクイズやゲーム、アニメを試作しました。</p>
-    <a class="jump" href="#apps">試作品で遊んでみる ↓</a>
+    <a class="jump" href="#apps">試作品で遊んでみる ↓</a> <a class="jump sub" href="archive.html">アーカイブをたどる →</a>
   </div>
 </header>
 
@@ -99,19 +104,24 @@ footer p{margin:4px 0}
   </section>
 
   <section id="archive">
-    <h2>集まっている資料（抜粋）</h2>
+    <h2>アーカイブをたどる（途中経過）</h2>
     <p class="lead" id="archiveLead"></p>
     <div class="archive">
       <div>
-        <img class="graph" src="graph.png" alt="記録のつながり図。点が記録、線がリンク">
-        <p class="cap">記録のつながり図。点が1件の記録、線が記録どうしのリンク、点の大きさはつながりの数。</p>
+        <a href="archive.html#graph"><img class="graph" src="graph.png" alt="記録のつながり図。点が記録、線がリンク。押すと、動かせる図が開く"></a>
+        <p class="cap">記録のつながり図。点が1件の記録、線が記録どうしのリンク、点の大きさはつながりの数。押すと、動かせる図が開きます。</p>
       </div>
       <div>
         <ul class="legend" id="legend"></ul>
+        <div class="doors">
+          <a href="archive.html#map">地図からたどる</a>
+          <a href="archive.html#themes">テーマからたどる</a>
+          <a href="archive.html#list">ことばで探す</a>
+        </div>
       </div>
     </div>
     <div class="samples" id="samples"></div>
-    <div class="note">ここに載せているのは見本の3件だけです。集めた資料の全文と画像は、まず地域の中で使い、確認が済んでからアーカイブとして公開します。</div>
+    <div class="note">アーカイブは作っている途中です。いま見られるのは、場所・テーマ・高札の説明と、吉本新聞の概要です。紙面の画像と全文、地元の方の資料の中身は、確認が済んでから公開します。</div>
   </section>
 
   <section id="activity">
@@ -126,8 +136,8 @@ footer p{margin:4px 0}
     </table>
     <div class="next">
       <div><b>これから①</b><br>資料を分担して写真に撮り、保存する</div>
-      <div><b>これから②</b><br>2027年、地元の中学生が聞き手として加わる</div>
-      <div><b>これから③</b><br>秋の美江寺宿場まつりで、作ったアプリを披露する</div>
+      <div><b>これから②</b><br>2027年、地元の学生が記録をもとにアプリを作る</div>
+      <div><b>これから③</b><br>秋の美江寺宿場まつりで、作ったアプリを来場者に試してもらう</div>
     </div>
   </section>
 </main>
@@ -141,7 +151,7 @@ footer p{margin:4px 0}
 </footer>
 
 <script>
-const DATA = {"apps": [{"href": "timetraveler.html", "thumb": "thumbs/timetraveler.jpg", "tag": "まち歩き", "title": "美江寺タイムトラベラー", "desc": "地図を歩いてクイズに答える。現地ではGPSで遊べる。", "rec": false}, {"href": "hitsuke.html", "thumb": "thumbs/hitsuke.jpg", "tag": "推理ゲーム", "title": "高札の夜（火付け人狼）", "desc": "美江寺宿の高札場が舞台の推理ゲーム。ひとりでも、友だちと最大6人でも遊べる。", "rec": false, "from": "正徳元年（1711）の「火付札」"}, {"href": "tanka.html", "thumb": "thumbs/tanka.jpg", "tag": "パズル", "title": "和宮さまを笑顔に！（短歌パズル）", "desc": "呂久の渡しの紅葉を詠む、短歌づくり。", "rec": false}, {"href": "kazunomiya-1.html", "thumb": "thumbs/kazunomiya-1.jpg", "tag": "アニメ", "title": "和宮さん、転校します（第1話）", "desc": "地域新聞の記事をもとにしたショートアニメ。", "rec": false, "from": "吉本新聞の記事"}, {"href": "kazunomiya-2.html", "thumb": "thumbs/kazunomiya-2.jpg", "tag": "アニメ", "title": "インフルエンサー和宮（第2話）", "desc": "中山道の名産・名所をめぐる第2話。", "rec": false, "from": "吉本新聞の記事"}, {"href": "card-maker.html", "thumb": "thumbs/card-maker.jpg", "tag": "記録する道具", "title": "聞き取りカードメーカー", "desc": "聞き取りの現場で、写真・話・位置をスマホでその場で記録する。", "rec": true}], "counts": {"total": 102, "links": 667}, "legend": [{"label": "地域新聞「吉本新聞」", "value": "56号", "color": "#C83256"}, {"label": "地域資料（高札・古写真など）", "value": "18件", "color": "#588048"}, {"label": "場所（地図に載る）", "value": "15か所", "color": "#1B3C5E"}, {"label": "テーマ", "value": "12", "color": "#E8A92E"}, {"label": "手書きメモ", "value": "1", "color": "#787880"}], "samples": [{"title": "吉本新聞 第003号 皇女和宮の降嫁", "cat": "吉本新聞", "color": "#C83256", "app": {"href": "tanka.html", "title": "和宮さまを笑顔に！（短歌パズル）"}, "text": "旧巣南町にゆかりの深い皇女和宮を取り上げた号。家系図とともに公武合体のための降嫁、中山道の大行列（1861年）を紹介し、呂久川の渡しで詠まれた歌と小簾紅園の歌碑、行列の通過経路を地図で示す。呂久の春の例祭や美江寺宿場まつ…", "src": "吉本新聞ミニコミ 第3号（2007年4月発行・吉本新聞店）", "img": "samples/sample1.jpg"}, {"title": "吉本新聞 第138号 美江神社の狛犬", "cat": "吉本新聞", "color": "#C83256", "app": {"href": "timetraveler.html", "title": "美江寺タイムトラベラー"}, "text": "狛犬の由来と「阿吽」の意味を解説し、美江神社にある二対の狛犬を紹介する号。神殿前の石造りの狛犬（台座に大正六年銘）と、神殿内の瑞穂市指定有形文化財「陶磁のこま犬」（寛政10年・加藤勘六作）を取り上げ、釉薬についても説明す…", "src": "吉本新聞ミニコミ 第138号（2018年7月発行・吉本新聞店）", "img": "samples/sample2.jpg"}, {"title": "火付札（美江寺宿の高札）", "cat": "地域資料", "color": "#588048", "app": {"href": "hitsuke.html", "title": "高札の夜（火付け人狼）"}, "text": "「火付け札」といわれるものである。当時のほとんどの住家は木造であり、藁葺きであったので、燃えやすく、いったん火事になると多くの家が類焼してしまう。それで火事には格別の注意を払っていた。特に火付け（放火）は重罪であった…", "src": "出典：地域の方による手書きの解説メモ「美江寺高札の解説」（撮影：令和六年三月三日）", "quote": "一、火を付けたる者をしらハ早々申出へし、若かくし置におゐてハ其罪重かるへし、たとひ同類た…"}], "built": "2026年12月20日"};
+const DATA = {"apps": [{"href": "timetraveler.html", "thumb": "thumbs/timetraveler.jpg", "tag": "まち歩き", "title": "美江寺タイムトラベラー", "desc": "地図を歩いてクイズに答える。現地ではGPSで遊べる。", "rec": false}, {"href": "hitsuke.html", "thumb": "thumbs/hitsuke.jpg", "tag": "推理ゲーム", "title": "高札の夜（火付け人狼）", "desc": "美江寺宿の高札場が舞台の推理ゲーム。ひとりでも、友だちと最大6人でも遊べる。", "rec": false, "from": "正徳元年（1711）の「火付札」"}, {"href": "tanka.html", "thumb": "thumbs/tanka.jpg", "tag": "パズル", "title": "和宮さまを笑顔に！（短歌パズル）", "desc": "呂久の渡しの紅葉を詠む、短歌づくり。", "rec": false}, {"href": "kazunomiya-1.html", "thumb": "thumbs/kazunomiya-1.jpg", "tag": "アニメ", "title": "和宮さん、転校します（第1話）", "desc": "地域新聞の記事をもとにしたショートアニメ。", "rec": false, "from": "吉本新聞の記事"}, {"href": "kazunomiya-2.html", "thumb": "thumbs/kazunomiya-2.jpg", "tag": "アニメ", "title": "インフルエンサー和宮（第2話）", "desc": "中山道の名産・名所をめぐる第2話。", "rec": false, "from": "吉本新聞の記事"}, {"href": "card-maker.html", "thumb": "thumbs/card-maker.jpg", "tag": "記録する道具", "title": "聞き取りカードメーカー", "desc": "聞き取りの現場で、写真・話・位置をスマホでその場で記録する。", "rec": true}], "counts": {"total": 102, "links": 667}, "legend": [{"label": "地域新聞「吉本新聞」", "value": "56号", "color": "#C83256"}, {"label": "地域資料（高札・古写真など）", "value": "18件", "color": "#588048"}, {"label": "場所（地図に載る）", "value": "15か所", "color": "#1B3C5E"}, {"label": "テーマ", "value": "12", "color": "#E8A92E"}, {"label": "手書きメモ", "value": "1", "color": "#787880"}], "samples": [{"id": "吉本新聞 第003号 皇女和宮の降嫁", "title": "吉本新聞 第003号 皇女和宮の降嫁", "cat": "吉本新聞", "color": "#C83256", "app": {"href": "tanka.html", "title": "和宮さまを笑顔に！（短歌パズル）"}, "text": "旧巣南町にゆかりの深い皇女和宮を取り上げた号。家系図とともに公武合体のための降嫁、中山道の大行列（1861年）を紹介し、呂久川の渡しで詠まれた歌と小簾紅園の歌碑、行列の通過経路を地図で示す。呂久の春の例祭や美江寺宿場まつ…", "src": "吉本新聞ミニコミ 第3号（2007年4月発行・吉本新聞店）", "img": "samples/sample1.jpg"}, {"id": "吉本新聞 第138号 美江神社の狛犬", "title": "吉本新聞 第138号 美江神社の狛犬", "cat": "吉本新聞", "color": "#C83256", "app": {"href": "timetraveler.html", "title": "美江寺タイムトラベラー"}, "text": "狛犬の由来と「阿吽」の意味を解説し、美江神社にある二対の狛犬を紹介する号。神殿前の石造りの狛犬（台座に大正六年銘）と、神殿内の瑞穂市指定有形文化財「陶磁のこま犬」（寛政10年・加藤勘六作）を取り上げ、釉薬についても説明す…", "src": "吉本新聞ミニコミ 第138号（2018年7月発行・吉本新聞店）", "img": "samples/sample2.jpg"}, {"id": "火付札（美江寺宿の高札）", "title": "火付札（美江寺宿の高札）", "cat": "地域資料", "color": "#588048", "app": {"href": "hitsuke.html", "title": "高札の夜（火付け人狼）"}, "text": "「火付け札」といわれるものである。当時のほとんどの住家は木造であり、藁葺きであったので、燃えやすく、いったん火事になると多くの家が類焼してしまう。それで火事には格別の注意を払っていた。特に火付け（放火）は重罪であった…", "src": "出典：地域の方による手書きの解説メモ「美江寺高札の解説」（撮影：令和六年三月三日）", "quote": "一、火を付けたる者をしらハ早々申出へし、若かくし置におゐてハ其罪重かるへし、たとひ同類た…"}], "built": "2026年12月25日", "pub": [{"label": "場所", "n": 15}, {"label": "テーマ", "n": 12}, {"label": "地域新聞「吉本新聞」", "n": 56}, {"label": "美江寺宿の高札", "n": 7}, {"label": "地元の方の資料（準備中）", "n": 12}]};
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 document.getElementById("appList").innerHTML = DATA.apps.map(a => `
@@ -170,6 +180,7 @@ document.getElementById("samples").innerHTML = DATA.samples.map(s => `
       <h3>${esc(s.title)}</h3>
       <p>${esc(s.text)}</p>
       <div class="src">${esc(s.src)}</div>
+      <a class="to" href="archive.html#card/${encodeURIComponent(s.id)}">この記録からたどる →</a>
       <a class="to" href="${s.app.href}">関連する試作品 → ${esc(s.app.title)}</a>
     </div>
   </div>`).join("");
